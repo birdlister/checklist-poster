@@ -122,7 +122,7 @@ input::placeholder{color:#93A598}
 .seg button small{margin-left:3px;font-size:12px;font-weight:400;color:var(--muted)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(18,55,42,.14),0 0 0 1px rgba(18,55,42,.05)}
 
-.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.photos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .ph{position:relative}
 .ph-img{position:relative;display:block;width:100%;aspect-ratio:1;padding:0;border:0;border-radius:10px;cursor:pointer;background:var(--mist) center/cover no-repeat;box-shadow:inset 0 0 0 1px rgba(18,55,42,.08)}
 .ph:first-child .ph-img{cursor:default}
@@ -143,9 +143,10 @@ input::placeholder{color:#93A598}
 .focus-side .link{margin-left:-6px;text-align:left}
 .btn.small{flex:none;margin-top:14px;padding:9px 14px;font-size:14px}
 .fine{margin:4px 0 0;padding-top:16px;border-top:1px solid var(--sage);font-size:12px;line-height:1.5;color:var(--muted)}
+#laynote{margin:10px 0 0}
 #fitnote{margin:14px 0 0;padding:10px 12px;border-radius:10px;background:#F4F7E6;color:#4A5A22}
 #filter{margin-bottom:10px}
-.switch{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:14px;cursor:pointer;user-select:none}
+.switch{position:relative;display:flex;align-items:center;gap:10px;min-height:34px;margin:0 0 14px;font-size:14px;cursor:pointer;user-select:none}
 .switch input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
 .switch .track{flex:none;position:relative;width:38px;height:22px;border-radius:999px;background:#C9D8C0;transition:background .15s}
 .switch .track::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:transform .15s}
@@ -211,6 +212,7 @@ input::placeholder{color:#93A598}
   body.is-empty .actions{display:none}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom))}
 }
+@media (pointer:coarse){.ph-x{width:32px;height:32px;top:-10px;right:-10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -257,6 +259,7 @@ input::placeholder{color:#93A598}
     <h2>Layout</h2>
     <div class="layouts" id="layouts"></div>
     <p class="hint" id="fitnote" role="status" hidden></p>
+    <p class="hint" id="laynote" hidden></p>
   </section>
 
   <section class="group">
@@ -269,7 +272,7 @@ input::placeholder{color:#93A598}
 
   <section class="group">
     <h2>Photos<span class="count" id="pcount"></span></h2>
-    <p class="hint" id="phint">Add up to 3 of your own photos. They're placed into every layout.</p>
+    <p class="hint" id="phint">Add up to 4 of your own photos. They're placed into every layout.</p>
     <div class="photos" id="photos"></div>
     <div class="focus" id="focus" hidden>
       <div class="focus-pic" id="focuspic" tabindex="0" aria-label="Focus point. Use arrow keys to move it."><img id="focusimg" alt=""><span class="dot" id="focusdot"></span></div>
@@ -293,7 +296,7 @@ input::placeholder{color:#93A598}
   <section class="group">
     <h2>Text</h2>
     <label class="field"><span>Title</span><input type="text" id="title" autocomplete="off"></label>
-    <label class="field"><span>Signature</span><input type="text" id="sig" placeholder="@yourhandle" autocomplete="off"></label>
+    <label class="field"><span>Signature</span><input type="text" id="sig" placeholder="@yourhandle" autocomplete="off" maxlength="60"></label>
     <button class="btn secondary small" id="caption" type="button">Copy a caption for Instagram</button>
   </section>
 
@@ -323,7 +326,7 @@ input::placeholder{color:#93A598}
   <p class="hint" id="touchhint" hidden>Tap the poster to enlarge it. Press and hold to save it.</p>
 </div>
 
-<input type="file" id="file" accept=".csv,text/csv" hidden>
+<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
 <input type="file" id="pfile" accept="image/*" multiple hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -333,15 +336,21 @@ const $=s=>document.querySelector(s);
 const FD='"Bricolage Grotesque","Avenir Next","Helvetica Neue",Arial,sans-serif';
 const FB='"Instrument Sans","Helvetica Neue",Arial,sans-serif';
 const C={forest:'#12372A',deep:'#0B241B',moss:'#2E6B4A',leaf:'#BFDD7A',mist:'#EEF4EA',ink:'#15291F',muted:'#5D7165'};
-const LAYOUTS=[['notes','Field notes'],['bold','Big number'],['tiles','Tiles'],['flow','Flow']];
+const LAYOUTS=[['notes','Field notes'],['bold','Big number'],['tiles','Tiles'],['flow','Flow'],['cover','Cover'],['grid','Photo grid'],['gridgreen','Green grid'],['prints','Prints']];
+const PHOTO_LAYOUTS=['cover','grid','gridgreen','prints'],MAX_PHOTOS=4;
 const STAR_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3.1.9 4.4L8 11.4l-4 2.2.9-4.4L1.6 6.1l4.5-.5z"/></svg>';
 const S={hl:true,counts:true,psel:-1,photos:[],all:[],cl:null,file:'',lay:'notes',fmt:'story',order:'rare',rare:new Set(),title:'',sig:'',filter:'',thumbsDirty:true};
 
 /* ---------- CSV parsing ---------- */
+/* Delimiter: whichever of comma, semicolon or tab appears most in the first lines (spreadsheet apps re-save with ; or tabs) */
+function detectDelim(t){
+  const lines=t.split(/\r?\n/).filter(l=>l.trim()).slice(0,10);let best=',',most=-1;
+  for(const d of[',',';','\t']){const n=lines.reduce((a,l)=>a+l.split(d).length-1,0);if(n>most){most=n;best=d}}
+  return best;
+}
 function parseCSV(t){
   t=t.replace(/^\uFEFF/,'');
-  const first=t.slice(0,t.search(/\r?\n|$/));
-  const D=(first.split(';').length>first.split(',').length)?';':',';
+  const D=detectDelim(t);
   const rows=[];let r=[],f='',q=false;
   for(let i=0;i<t.length;i++){
     const c=t[i];
@@ -354,28 +363,101 @@ function parseCSV(t){
   if(f!==''||r.length){r.push(f);rows.push(r)}
   return rows;
 }
-function stamp(raw){const t=Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(raw)?raw+'T00:00:00':raw);return isNaN(t)?null:t}
-function niceDate(raw){const t=stamp(raw);return t===null?raw:new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+/* ---------- Dates and durations in any language ----------
+   eBird translates exports: "Dec 18, 2026", "28.02.2026", "28 févr. 2026", "28 лют. 2026 р.", "2026年2月28日"…
+   Month names come from the browser's own date formatting for many languages, so nothing is hard-coded. */
+const SP_RE=/[\u00a0\u202f\u2009\u2007]/g;
+let MONTHS=null;
+function monthNames(){
+  if(MONTHS)return MONTHS;
+  MONTHS=new Map();
+  const norm=x=>x.toLowerCase().replace(/[.\s\u05f3\u05f4']/g,'');
+  const add=(n,m)=>{n=norm(n);if(!n||/\d/.test(n))return;if(!MONTHS.has(n))MONTHS.set(n,new Set());MONTHS.get(n).add(m)};
+  const locs=['en','es','fr','de','it','pt','nl','pl','cs','sk','sl','hr','sr','sr-Latn','bs','mk','bg','ru','uk','be','tr','sv','da','nb','fi','hu','ro','el','ca','gl','eu','lt','lv','et','is','sq','af','id','ms','vi','he','ar','fa','hi','th'];
+  for(const l of locs)for(const style of['long','short']){
+    let f1,f2;try{f1=new Intl.DateTimeFormat(l,{month:style});f2=new Intl.DateTimeFormat(l,{day:'numeric',month:style})}catch(e){continue}
+    for(let m=0;m<12;m++){const d=new Date(2026,m,15);add(f1.format(d),m);const pt=f2.formatToParts(d).find(x=>x.type==='month');if(pt)add(pt.value,m)}
+  }
+  return MONTHS;
+}
+function monthOf(token){
+  /* exact names win over abbreviations ("des" is December, not the start of another language's September);
+     a word that could still mean two different months is left alone */
+  const look=t=>{
+    if(t.length<2)return null;const ex=new Set(),pre=new Set();
+    for(const[n,ms]of monthNames()){if(n===t)ms.forEach(m=>ex.add(m));else if(t.length>=3&&n.startsWith(t))ms.forEach(m=>pre.add(m))}
+    const h=ex.size?ex:pre;return h.size===1?[...h][0]:h.size?-2:null;
+  };
+  const t=token.toLowerCase().replace(/[.\u05f3\u05f4']/g,'');
+  let r=look(t);
+  if(r===null&&/^[בל]/.test(t))r=look(t.slice(1));   /* Hebrew writes "in February" as one word */
+  return typeof r==='number'&&r>=0?r:-1;
+}
+function stamp(raw){
+  if(!raw)return null;
+  const s=String(raw).replace(SP_RE,' ').trim();
+  const nums=(s.match(/\d+/g)||[]).map(Number),yi=nums.findIndex(n=>n>=1900&&n<=2100);
+  if(yi>-1){
+    const y=nums[yi],rest=nums.filter((_,i)=>i!==yi);let mo=-1,d=null;
+    for(const w of s.match(/\p{L}+/gu)||[]){const m=monthOf(w);if(m>-1){mo=m;break}}
+    if(mo>-1)d=rest.find(n=>n>=1&&n<=31);
+    else if(rest.length>=2){
+      const[a,b]=rest;
+      if(yi===0){mo=a-1;d=b}                 /* 2026-02-28, 2026年2月28日, 2026. 2. 28. */
+      else if(a>12){d=a;mo=b-1}              /* 28.02.2026 */
+      else if(b>12){mo=a-1;d=b}              /* 02/28/2026 */
+      else{d=a;mo=b-1}                       /* day first is the usual order outside US English */
+    }
+    if(mo>=0&&mo<12&&d){const t=new Date(y,mo,d);if(t.getMonth()===mo&&t.getDate()===d)return t.getTime()}
+  }
+  const t=Date.parse(s);return isNaN(t)?null:t;
+}
+function niceDate(raw){const t=stamp(raw);return t===null?String(raw).replace(SP_RE,' '):new Date(t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'})}
+/* "1 hour(s), 20 minute(s)", "1 Stunde(n), 20 Minute(n)", "1 година(и), 20 хвилина(и)", "95" (minutes) → "1 h 20 min" */
 function niceDur(s){
   if(!s)return'';
-  if(/^\d+$/.test(s)){const m=+s,h=Math.floor(m/60);return h?h+' h'+(m%60?' '+(m%60)+' min':''):m+' min'}
-  return s.replace(/\s*hour\(s\),?/i,' h').replace(/\s*minute\(s\)/i,' min').replace(/\s+/g,' ').trim();
+  s=String(s).replace(SP_RE,' ').trim();
+  const fmt=(h,m)=>h?h+' h'+(m?' '+m+' min':''):m+' min';
+  if(/^\d+$/.test(s)){const m=+s;return fmt(Math.floor(m/60),m%60)}
+  const parts=[...s.matchAll(/(\d+)\s*([^\d,;]*)/g)].map(x=>({n:+x[1],w:x[2].trim().toLowerCase()}));
+  if(parts.length===2)return fmt(parts[0].n,parts[1].n);
+  if(parts.length===1){
+    const{n,w}=parts[0];
+    if(/^(min|мин|хвил|perc|dakika|λεπ|分|분)/.test(w))return fmt(0,n);
+    if(/^(h|stund|uur|ora|godz|hod|sat|saat|tim|tunti|óra|час|годин|сат|ώρ|時|小|시)/.test(w))return fmt(n,0);
+  }
+  return s;
 }
 function parseChecklists(txt){
   const R=parseCSV(txt);
-  if(R.length<2)return'That file is empty.';
-  const H=R[0].map(h=>h.trim().toLowerCase());
-  const ix=(...a)=>{for(const k of a){const i=H.indexOf(k);if(i>-1)return i}return -1};
-  const I={sp:ix('species','common name'),n:ix('count'),loc:ix('location'),d:ix('observation date','date'),t:ix('start time','time'),
-           du:ix('duration','duration (min)'),id:ix('submission id'),ns:ix('# of species')};
-  if(I.sp<0||I.d<0)return"This file isn't an eBird checklist export. It needs Species and Date columns.";
+  if(R.length<2)return'That file is empty, or has only one line.';
+  const norm=h=>String(h).replace(/^\uFEFF/,'').trim().replace(/^"|"$/g,'').replace(/\s+/g,' ').toLowerCase();
+  const columns=H=>{const ix=(...a)=>{for(const k of a){const i=H.indexOf(k);if(i>-1)return i}return -1};
+    return{sp:ix('species','common name'),n:ix('count'),loc:ix('location'),d:ix('observation date','date'),t:ix('start time','time'),
+      du:ix('duration','duration (min)'),id:ix('submission id'),ns:ix('# of species')}};
+  /* The header row is usually first, but look a few lines down in case the file starts with a title line */
+  let hr=-1,I=null;
+  for(let k=0;k<Math.min(10,R.length-1);k++){const c=columns(R[k].map(norm));if(c.sp>-1&&c.d>-1){hr=k;I=c;break}}
+  /* Column names may be translated when eBird is set to another language. The single-checklist export
+     always has the same 13 columns in the same order, so fall back to that order when the data fits it. */
+  if(!I){
+    const body=R.slice(1).filter(r=>r.length>=12&&String(r[0]).trim());
+    const counts=body.filter(r=>/^(\d+|x)$/i.test(String(r[1]).trim())).length;
+    if(R[0].length>=12&&body.length&&counts>=body.length*.8){hr=0;I={sp:0,n:1,loc:2,d:4,t:5,du:6,id:-1,ns:11}}
+  }
+  if(!I){
+    const cells=R[0].map(h=>String(h).replace(/^\uFEFF/,'').trim()).filter(Boolean);
+    const shown=cells.slice(0,6).map(h=>h.length>24?h.slice(0,23)+'…':h).join(', ')+(cells.length>6?', …':'');
+    return"This doesn't look like an eBird checklist export: it has no Species and Date columns."+(shown?` Its first row starts with: ${shown}.`:'')+
+      ' Download the checklist from eBird again and load it without opening it in a spreadsheet app first.';
+  }
   const M=new Map();
-  for(const r of R.slice(1)){
+  for(const r of R.slice(hr+1)){
     const g=k=>I[k]>-1?String(r[I[k]]??'').trim():'';
     const name=g('sp');if(!name)continue;
     const key=g('id')||[g('loc'),g('d'),g('t')].join('|');
     if(!M.has(key)){const raw=g('d');M.set(key,{loc:g('loc')||'Unknown location',raw,date:niceDate(raw),
-      time:g('t').replace(/^0(\d)/,'$1'),dur:niceDur(g('du')),ns:parseInt(g('ns'),10)||0,sp:[]})}
+      time:g('t').replace(SP_RE,' ').replace(/^0(\d)/,'$1'),dur:niceDur(g('du')),ns:parseInt(g('ns'),10)||0,sp:[]})}
     const d=M.get(key),c=g('n'),n=/^\d+$/.test(c)?+c:null,ex=d.sp.find(s=>s.name===name);
     if(ex){if(n!==null)ex.n=(ex.n||0)+n}else d.sp.push({name,n,i:d.sp.length});
   }
@@ -405,11 +487,14 @@ function ordered(sp,rare,order,hl,counts){
   else if(order==='az')a.sort((x,y)=>x.name.localeCompare(y.name));
   return a.map(s=>({name:s.name,n:s.n,c:counts===false?'':s.n===null?'X':String(s.n),star:hl!==false&&rare.has(s.name)}));
 }
+/* Signature: one line that never runs off the poster */
+let SIGCTX=null;
+function fitSig(t){SIGCTX=SIGCTX||document.createElement('canvas').getContext('2d');return ell(SIGCTX,t,880,26,500,FB)}
 function posterData(d,rare,order,title,sig,photos,hl,counts){
   const nums=d.sp.map(s=>s.n).filter(n=>n!==null),tot=nums.reduce((a,b)=>a+b,0),hasX=nums.length<d.sp.length;
   const birds=tot?`${tot.toLocaleString('en-US')}${hasX?'+':''} ${tot===1&&!hasX?'bird':'birds'}`:'';
   return{it:ordered(d.sp,rare,order,hl,counts),n:d.nSp,title:(title||'').trim()||d.loc,
-    photos:photos||[],meta:[d.date,d.time,d.dur,birds].filter(Boolean),sig:(sig||'').trim()||'Made from my eBird checklist'};
+    photos:photos||[],meta:[d.date,d.time,d.dur,birds].filter(Boolean),sig:fitSig((sig||'').trim()||'Made from my eBird checklist')};
 }
 
 /* ---------- Canvas helpers ---------- */
@@ -645,6 +730,113 @@ const DRAW={
     tx(c,D.sig,p,fy,26,C.muted,500);
   }
 };
+/* ---------- Photo-first layouts (up to 4 photos) ---------- */
+/* 1-3 photos reuse the mosaic; 4 photos make a 2x2 grid */
+function grid4(c,P,x,y,w,h,g,r){
+  const n=Math.min(4,P.length);if(!n)return;
+  if(n<4)return mosaic(c,P,x,y,w,h,r,g);
+  const a=(w-g)/2,b=(h-g)/2;
+  cover(c,P[0],x,y,a,b,r);cover(c,P[1],x+a+g,y,a,b,r);cover(c,P[2],x,y+b+g,a,b,r);cover(c,P[3],x+a+g,y+b+g,a,b,r);
+}
+/* White-bordered prints, slightly tilted and overlapping; the main photo is drawn last so it sits on top */
+function printsCluster(c,P,X,Y,W,H,st){
+  const n=Math.min(4,P.length),b=st?16:12,fitW=h=>(h-2*b)/.75+2*b,ho=w=>(w-2*b)*.75+2*b;
+  let slots;
+  if(n===1){const w=Math.min(W*.8,fitW(H-30));slots=[[.5,.5,w,-2]]}
+  else if(n===2){const w=Math.min(W*.56,fitW(H-40));slots=[[.3,.47,w,-3],[.7,.55,w,2.5]]}
+  else if(n===3){const w=Math.min(W*.42,fitW(H*.8));slots=[[.5,.45,w,1.5],[.19,.57,w,-4],[.81,.58,w,3.5]]}
+  else if(st){const w=Math.min(W*.5,fitW(H/2+10));slots=[[.28,.27,w,-3],[.72,.29,w,2.5],[.27,.74,w,2],[.73,.72,w,-2]]}
+  else{const w=Math.min(W*.3,fitW(H-40));slots=[[.14,.47,w,-3.5],[.38,.54,w,2],[.62,.46,w,-1.5],[.86,.53,w,3]]}
+  const order=[...Array(n).keys()].slice(1).concat(0);
+  for(const i of order){
+    const[fx,fy,w,rot]=slots[i],h=ho(w);
+    c.save();c.translate(X+W*fx,Y+H*fy);c.rotate(rot*Math.PI/180);
+    c.shadowColor='rgba(18,55,42,.28)';c.shadowBlur=st?28:20;c.shadowOffsetY=st?12:8;
+    c.fillStyle='#fff';c.fillRect(-w/2,-h/2,w,h);c.shadowColor='transparent';
+    cover(c,P[i],-w/2+b,-h/2+b,w-2*b,h-2*b,2);
+    c.restore();
+  }
+}
+/* Photo grid, drawn in a light or a green colour scheme */
+const GRID_THEMES={
+  light:{bg:(c,H)=>vgrad(c,H,'#FFFFFF','#E3EDDB'),gutter:'#fff',badge:C.forest,badgeShadow:'rgba(11,36,27,.3)',ring:'rgba(191,221,122,.55)',
+    badgeNum:'#fff',badgeLabel:C.leaf,title:C.forest,meta:C.muted,rule:'#C3D4BA',eyebrow:C.moss,head:C.forest,title2:C.moss,sig:C.muted,
+    list:{tx:C.ink,ct:C.moss,rule:'#D6E2CE',pill:'#DCEBCD',star:C.moss,more:C.moss}},
+  green:{bg:(c,H)=>vgrad(c,H,'#22573D',C.deep,[C.forest,.4]),gutter:C.forest,badge:C.leaf,badgeShadow:'rgba(0,0,0,.35)',ring:'rgba(18,55,42,.3)',
+    badgeNum:C.forest,badgeLabel:C.moss,title:'#fff',meta:'rgba(238,244,234,.78)',rule:'rgba(191,221,122,.45)',eyebrow:C.leaf,head:'#fff',title2:C.leaf,sig:'rgba(238,244,234,.62)',
+    list:{tx:'#EEF4EA',ct:C.leaf,rule:'rgba(255,255,255,.1)',pill:'rgba(191,221,122,.17)',star:C.leaf,more:C.leaf}}
+};
+function photoGrid(c,W,H,st,D,K){
+  const p=72,fy=H-(st?205:50),P=D.photos.slice(0,4),num=String(D.n);
+  c.fillStyle=K.bg(c,H);c.fillRect(0,0,W,H);
+  let y;
+  if(P.length){
+    const gH=st?940:580,R=st?112:84,cx=p+R,cy=gH;
+    c.fillStyle=K.gutter;c.fillRect(0,0,W,gH);grid4(c,P,0,0,W,gH,8,0);
+    c.save();c.shadowColor=K.badgeShadow;c.shadowBlur=24;c.shadowOffsetY=8;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fillStyle=K.badge;c.fill();c.restore();
+    c.beginPath();c.arc(cx,cy,R-9,0,Math.PI*2);c.strokeStyle=K.ring;c.lineWidth=2;c.stroke();
+    const ns=Math.min(R*.9,R*1.5/(tw(c,num,100,300,FD)/100));
+    tx(c,num,cx,cy+ns*.18,ns,K.badgeNum,300,FD,'center');tx(c,'species',cx,cy+ns*.18+R*.36,R*.2,K.badgeLabel,600,FB,'center');
+    const x0=cx+R+32,cw=W-p-x0,T=fitWrap(c,D.title,cw,st?50:42,32,600,FD,3),lh=T.sz*1.12,ty=gH+(st?64:50);
+    T.L.forEach((l,k)=>tx(c,l,x0,ty+k*lh,T.sz,K.title,600,FD));
+    y=meta(c,D.meta,x0,ty+(T.L.length-1)*lh+(st?50:40),st?28:25,K.meta,K.rule,cw,'left');
+    y=Math.max(y,cy+R-20);
+  }else{
+    y=st?250:104;tx(c,'eBird checklist',p,y,30,K.eyebrow,500);
+    const head=`${D.n} species`;let hs=st?120:96;hs=Math.min(hs,(W-2*p)/(tw(c,head,100,300,FD)/100));
+    y+=hs*.98;tx(c,head,p,y,hs,K.head,300,FD);
+    const T=fitWrap(c,D.title,W-2*p,st?54:46,34,600,FD,2),lh=T.sz*1.12;y+=st?80:64;
+    T.L.forEach((l,k)=>tx(c,l,p,y+k*lh,T.sz,K.title2,600,FD));y+=(T.L.length-1)*lh;
+    y=meta(c,D.meta,p,y+(st?58:48),st?30:27,K.meta,K.rule,W-2*p,'left');
+  }
+  const top=y+(st?56:40);
+  list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,...K.list});
+  tx(c,D.sig,p,fy,26,K.sig,500);
+}
+Object.assign(DRAW,{
+  cover(c,W,H,st,D){
+    const p=80,fy=H-(st?205:50),P=D.photos.slice(0,4),num=String(D.n),hH=P.length?(st?800:560):(st?620:400);
+    c.fillStyle=C.forest;c.fillRect(0,0,W,H);
+    let g=c.createLinearGradient(0,hH,0,H);g.addColorStop(0,C.forest);g.addColorStop(1,C.deep);c.fillStyle=g;c.fillRect(0,hH,W,H-hH);
+    if(P.length){
+      cover(c,P[0],0,0,W,hH,0);
+      g=c.createLinearGradient(0,0,0,hH);g.addColorStop(0,'rgba(11,36,27,.6)');g.addColorStop(.22,'rgba(11,36,27,0)');
+      g.addColorStop(.45,'rgba(18,55,42,0)');g.addColorStop(1,C.forest);c.fillStyle=g;c.fillRect(0,0,W,hH+1);
+    }else{
+      g=c.createRadialGradient(W*.8,hH*.35,10,W*.8,hH*.35,W*.8);g.addColorStop(0,'rgba(191,221,122,.3)');g.addColorStop(1,'rgba(191,221,122,0)');
+      c.fillStyle=g;c.fillRect(0,0,W,H);
+    }
+    tx(c,'eBird checklist',p,st?215:92,30,C.leaf,500);
+    let numSz=st?200:140;numSz=Math.min(numSz,(W-2*p-240)/(tw(c,num,100,250,FD)/100));
+    const yN=hH-(st?110:90);
+    c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=30;
+    tx(c,num,p,yN,numSz,'#fff',250,FD);tx(c,'species',p+tw(c,num,numSz,250,FD)+22,yN,st?58:46,C.leaf,500,FD);c.restore();
+    const T=fitWrap(c,D.title,W-2*p,st?56:46,36,600,FD,2),lh=T.sz*1.1,yT=yN+(st?84:64);
+    T.L.forEach((l,k)=>tx(c,l,p,yT+k*lh,T.sz,'#fff',600,FD));
+    let y=meta(c,D.meta,p,yT+(T.L.length-1)*lh+(st?58:46),st?30:27,'rgba(238,244,234,.8)','rgba(191,221,122,.5)',W-2*p,'left');
+    const rest=P.slice(1);
+    if(rest.length){const sy=y+(st?40:34),sh=st?150:130,gp=14,k=rest.length,sw=(W-2*p-gp*(k-1))/k;rest.forEach((ph,i)=>cover(c,ph,p+i*(sw+gp),sy,sw,sh,16));y=sy+sh}
+    const top=y+(st?44:38);
+    list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,tx:'#EEF4EA',ct:C.leaf,rule:'rgba(255,255,255,.1)',pill:'rgba(191,221,122,.17)',star:C.leaf,more:C.leaf});
+    tx(c,D.sig,p,fy,26,'rgba(238,244,234,.62)',500);
+  },
+  grid(c,W,H,st,D){photoGrid(c,W,H,st,D,GRID_THEMES.light)},
+  gridgreen(c,W,H,st,D){photoGrid(c,W,H,st,D,GRID_THEMES.green)},
+  prints(c,W,H,st,D){
+    const p=80,fy=H-(st?205:50),P=D.photos.slice(0,4);
+    c.fillStyle=vgrad(c,H,'#F1F6EC','#DCE8D3');c.fillRect(0,0,W,H);
+    let y=st?215:92;tx(c,'eBird checklist',p,y,30,C.moss,500);
+    const head=`${D.n} species`;let hs=P.length?(st?96:80):(st?130:100);hs=Math.min(hs,(W-2*p)/(tw(c,head,100,700,FD)/100));
+    y+=hs*.98;tx(c,head,p,y,hs,C.forest,700,FD);
+    const T=fitWrap(c,D.title,W-2*p,st?50:42,32,500,FD,2),lh=T.sz*1.12;y+=st?72:58;
+    T.L.forEach((l,k)=>tx(c,l,p,y+k*lh,T.sz,C.moss,500,FD));y+=(T.L.length-1)*lh;
+    y=meta(c,D.meta,p,y+(st?56:46),st?28:25,C.muted,'#C3D4BA',W-2*p,'left');
+    if(P.length){const aH=st?560:400,ay=y+(st?36:28);printsCluster(c,P,p-20,ay,W-2*p+40,aH,st);y=ay+aH}
+    const top=y+(st?44:32);
+    list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,tx:C.ink,ct:C.moss,rule:'#CFDDC6',pill:'#D3E6C3',star:C.moss,more:C.moss});
+    tx(c,D.sig,p,fy,26,C.muted,500);
+  }
+});
 function render(cv,lay,fmt,D){
   const W=1080,H=fmt==='story'?1920:1350;
   cv.width=W;cv.height=H;
@@ -679,7 +871,7 @@ function loadPrefs(){
   if([...$('#order').options].some(o=>o.value===p.order))S.order=p.order;
   if(typeof p.hl==='boolean')S.hl=p.hl;
   if(typeof p.counts==='boolean')S.counts=p.counts;
-  if(typeof p.sig==='string')S.sig=p.sig.slice(0,80);
+  if(typeof p.sig==='string')S.sig=p.sig.slice(0,60);
   document.querySelectorAll('.lay').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.l===S.lay)));
   document.querySelectorAll('#size button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f===S.fmt)));
   $('#order').value=S.order;$('#hl').checked=S.hl;$('#counts').checked=S.counts;$('#sig').value=S.sig;
@@ -692,6 +884,9 @@ function paint(){
   render(main,S.lay,S.fmt,D);
   const fn=$('#fitnote');fn.hidden=!FIT.more;
   fn.textContent=FIT.more?`${FIT.more} species didn't fit in this layout.`+(S.lay!=='flow'?' Flow fits the most.':S.photos.length?' Removing photos makes room for more.':''):'';
+  const ln=$('#laynote'),pl=PHOTO_LAYOUTS.includes(S.lay),pn=S.photos.length;
+  const lm=pl&&!pn?'This layout is made for photos. Add up to 4 under Photos.':!pl&&pn>3?"This layout shows your first 3 photos. Cover, both photo grids and Prints show all 4.":'';
+  ln.hidden=!lm;ln.textContent=lm;
   $('#dims').textContent=S.fmt==='story'?'Story, 1080 × 1920 px':'Post, 1080 × 1350 px';
   const my=++seq;
   blobP=new Promise(res=>main.toBlob(b=>{
@@ -703,16 +898,33 @@ function paint(){
 function drawArt(){render($('#art'),'bold','story',posterData(SAMPLE,new Set(SAMPLE_RARE),'rare','',''))}
 
 let toastT=0;
-function toast(m,bad){const t=$('#toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),2800)}
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.classList.toggle('bad',!!bad);t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('show'),bad?6500:2800)}
 function showErr(m){if(S.cl)toast(m,true);else{const e=$('#err');e.textContent=m;e.hidden=false}}
 
+/* Turn the file's bytes into text, whatever encoding a spreadsheet app or OS saved it in */
+function decodeBytes(b){
+  if(b[0]===0x50&&b[1]===0x4B)return{err:'This is a compressed (zip) file, not a CSV. Unzip it first, then choose the .csv file inside.'};
+  let enc='utf-8',start=0;
+  if(b[0]===0xFF&&b[1]===0xFE){enc='utf-16le';start=2}
+  else if(b[0]===0xFE&&b[1]===0xFF){enc='utf-16be';start=2}
+  else{
+    const n=Math.min(b.length,400);let zo=0,ze=0;for(let i=0;i<n;i++)if(!b[i])(i%2?zo++:ze++);
+    if(zo>n*.3)enc='utf-16le';else if(ze>n*.3)enc='utf-16be';
+  }
+  const body=b.subarray(start);let t;
+  if(enc==='utf-8'){try{t=new TextDecoder('utf-8',{fatal:true}).decode(body)}catch(e){t=new TextDecoder('windows-1252').decode(body)}}
+  else t=new TextDecoder(enc).decode(body);
+  const sample=t.slice(0,2000),bad=(sample.match(/[\u0000-\u0008\u000E-\u001F\uFFFD]/g)||[]).length;
+  if(bad>sample.length*.05)return{err:"This doesn't look like a text file. Choose the .csv file you downloaded from eBird."};
+  return{text:t};
+}
 function readFile(f){
   if(!f)return;
   if(/\.(xlsx?|numbers|ods)$/i.test(f.name))return showErr('That looks like a spreadsheet file. Export the checklist from eBird as CSV instead.');
   const r=new FileReader();
-  r.onload=()=>loadText(String(r.result),f.name);
+  r.onload=()=>{const d=decodeBytes(new Uint8Array(r.result));if(d.err)return showErr(d.err);loadText(d.text,f.name)};
   r.onerror=()=>showErr("That file couldn't be opened. Try downloading it from eBird again.");
-  r.readAsText(f);
+  r.readAsArrayBuffer(f);
 }
 function loadText(txt,name){
   let res;try{res=parseChecklists(txt)}catch(e){res="That file couldn't be read. Make sure it's an eBird CSV export."}
@@ -749,7 +961,7 @@ function buildChips(){
 function rareInfo(){const n=S.rare.size;$('#rcount').textContent=n?`${n} marked`:'';$('#clear').hidden=!n}
 
 function fileName(){
-  const slug=(S.title||'checklist').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const slug=((S.title||'').trim()||(S.cl&&S.cl.loc)||'checklist').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const cut=slug.length>60?slug.slice(0,60).replace(/-[^-]*$/,''):slug;
   return`ebird-${cut||'checklist'}-${S.fmt}.png`;
@@ -775,9 +987,9 @@ async function loadPhoto(f){
   return{cv,thumb:t.toDataURL('image/jpeg',.82),view:v.toDataURL('image/jpeg',.85),fx:.5,fy:.5};
 }
 async function addPhotos(files){
-  const list=[...files].filter(isImg),room=3-S.photos.length;
+  const list=[...files].filter(isImg),room=MAX_PHOTOS-S.photos.length;
   if(!list.length)return;
-  if(!room)return toast('You can add up to 3 photos. Remove one to add another.',true);
+  if(!room)return toast(`You can add up to ${MAX_PHOTOS} photos. Remove one to add another.`,true);
   if(list.length>room)toast(`Only ${room} more photo${room>1?'s':''} fit, so the first ${room} ${room>1?'were':'was'} added.`);
   for(const f of list.slice(0,room)){
     try{S.photos.push(await loadPhoto(f))}
@@ -798,13 +1010,13 @@ function buildPhotos(){
     x.addEventListener('click',()=>{S.photos.splice(i,1);if(S.psel===i)S.psel=-1;else if(S.psel>i)S.psel--;buildPhotos();dirty()});
     d.append(b,x);box.append(d);
   });
-  if(n<3){
+  if(n<MAX_PHOTOS){
     const a=document.createElement('button');a.type='button';a.className='ph-add';
     a.innerHTML='<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>Add photo</span>';
     a.addEventListener('click',()=>$('#pfile').click());box.append(a);
   }
-  $('#pcount').textContent=n?`${n} of 3`:'';
-  $('#phint').textContent=!n?"Add up to 3 of your own photos. They're placed into every layout.":(n>1?'The main photo gets the most space. ':'')+'Tap a photo to choose what stays in frame.';
+  $('#pcount').textContent=n?`${n} of ${MAX_PHOTOS}`:'';
+  $('#phint').textContent=!n?`Add up to ${MAX_PHOTOS} of your own photos. They're placed into every layout.`:(n>1?'The main photo gets the most space. ':'')+'Tap a photo to choose what stays in frame.';
   showFocus();
 }
 function showFocus(){
