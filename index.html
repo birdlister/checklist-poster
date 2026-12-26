@@ -78,6 +78,21 @@ button{font-family:inherit}
 .group .hint{margin:-4px 0 12px}
 
 .file{display:flex;align-items:center;gap:12px;padding:10px 10px 10px 12px;background:var(--mist);border-radius:12px}
+.lists{display:grid;gap:8px}
+.pickrow{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:0;border:0;background:none;text-align:left;font:inherit;color:inherit}
+button.pickrow{cursor:pointer}
+.file.on{box-shadow:inset 0 0 0 2px var(--moss)}
+.file .meta span{display:block}
+.icb{flex:none;width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:9px;background:none;color:var(--moss);cursor:pointer}
+.icb:hover{background:#fff}
+.addrow{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.group .hint.under{margin:10px 0 0}
+#mergewrap{margin-top:14px}
+#mlwrap h3{margin:18px 0 10px;font:600 13.5px/1.2 var(--fb);color:var(--muted)}
+.tabs{margin-bottom:14px}
+.tabs button{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs + .field{margin-top:0}
+#orderall{margin:6px 0 0 -6px}
 .file .ic{flex:none;width:36px;height:36px;border-radius:9px;background:var(--forest);display:grid;place-items:center}
 .file .meta{flex:1;min-width:0}
 .file .nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -117,7 +132,7 @@ input::placeholder{color:#93A598}
 .lay:focus-visible{outline:none}
 .lay:focus-visible canvas{outline-color:var(--leaf);outline-width:3px}
 
-.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:4px;background:var(--mist);border-radius:12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;padding:4px;background:var(--mist);border-radius:12px}
 .seg button{border:0;background:none;cursor:pointer;padding:9px 10px;border-radius:9px;font:500 14px var(--fb);color:var(--muted);transition:background .15s,color .15s}
 .seg button small{margin-left:3px;font-size:12px;font-weight:400;color:var(--muted)}
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(18,55,42,.14),0 0 0 1px rgba(18,55,42,.05)}
@@ -227,7 +242,7 @@ input::placeholder{color:#93A598}
   <section class="empty" id="empty">
     <div class="empty-text">
       <h2>Turn a checklist into a poster</h2>
-      <p>Drop an eBird CSV anywhere on this page, or choose one from your device. You'll get an Instagram story or post, ready to share.</p>
+      <p>Drop an eBird CSV anywhere on this page, or choose one from your device. You'll get an Instagram story or post, ready to share. Combine up to 3 checklists on one poster.</p>
       <div class="row">
         <button class="btn leaf" id="pick" type="button">Choose CSV file</button>
         <button class="btn line" id="sample" type="button">Try a sample</button>
@@ -246,18 +261,23 @@ input::placeholder{color:#93A598}
 
 <div class="controls off" id="controls">
   <section class="group" style="border-top:0">
-    <h2>Checklist</h2>
-    <div class="file">
-      <span class="ic" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1h8l4 4v12H2z" fill="none" stroke="#BFDD7A" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 9h6M5 12.5h6" stroke="#BFDD7A" stroke-width="1.6" stroke-linecap="round"/></svg></span>
-      <div class="meta"><div class="nm" id="fname">No file yet</div><div class="sub" id="fsub">Load a CSV to start</div></div>
-      <button class="link" id="change" type="button">Change</button>
-    </div>
+    <h2><span id="clhead">Checklist</span><span class="count" id="clcount"></span></h2>
+    <div class="lists" id="lists"><div class="file"><div class="pickrow"><span class="meta"><span class="nm" id="fname">No file yet</span><span class="sub" id="fsub">Load a CSV to start</span></span></div></div></div>
     <label class="field" id="clwrap" hidden><span>Checklist in this file</span><select id="cl"></select></label>
+    <div class="addrow"><button class="btn secondary small" id="addcl" type="button">Add a checklist</button><button class="link" id="addsame" type="button" hidden>Add another from this file</button></div>
+    <p class="hint under" id="addhint">Put up to 3 checklists on one poster.</p>
+    <div id="mergewrap" hidden>
+      <div class="seg" id="merge">
+        <button type="button" data-m="0" aria-pressed="true">Separate lists</button>
+        <button type="button" data-m="1" aria-pressed="false">One merged list</button>
+      </div>
+    </div>
   </section>
 
   <section class="group">
     <h2>Layout</h2>
     <div class="layouts" id="layouts"></div>
+    <div id="mlwrap" hidden><h3>For several checklists</h3><div class="layouts" id="mlayouts"></div></div>
     <p class="hint" id="fitnote" role="status" hidden></p>
     <p class="hint" id="laynote" hidden></p>
   </section>
@@ -288,6 +308,7 @@ input::placeholder{color:#93A598}
     <h2>Rare birds<span class="count" id="rcount"></span></h2>
     <p class="hint">Tap the birds that made your day. They're listed first unless you pick another species order.</p>
     <label class="switch"><input type="checkbox" id="hl" checked><span class="track" aria-hidden="true"></span><span>Highlight them on the poster</span></label>
+    <div class="seg tabs" aria-label="Checklist" hidden></div>
     <input type="text" id="filter" placeholder="Find a species" autocomplete="off" hidden>
     <div class="chips" id="chips"></div>
     <button class="link" id="clear" type="button" hidden>Clear marks</button>
@@ -302,12 +323,18 @@ input::placeholder{color:#93A598}
 
   <section class="group">
     <h2>Species list</h2>
-    <label class="field"><span>Order</span><select id="order">
+    <div class="seg tabs" aria-label="Checklist" hidden></div>
+    <label class="field"><span id="orderlab">Order</span><select id="order">
       <option value="rare">Rare birds first</option>
       <option value="list">Checklist order</option>
       <option value="most">Most individuals first</option>
       <option value="fewest">Fewest individuals first</option>
       <option value="az">A to Z</option>
+    </select></label>
+    <button class="link" id="orderall" type="button" hidden>Use this order for every list</button>
+    <label class="field" id="headwrap" hidden><span id="headlab">Heading</span><input type="text" id="head" autocomplete="off" maxlength="60"></label>
+    <label class="field" id="limitwrap" hidden><span>Species shown per list</span><select id="limit">
+      <option value="0">As many as fit</option><option value="5">Up to 5</option><option value="10">Up to 10</option><option value="15">Up to 15</option><option value="20">Up to 20</option>
     </select></label>
     <label class="switch" style="margin:16px 0 0"><input type="checkbox" id="counts" checked><span class="track" aria-hidden="true"></span><span>Show the count for each species</span></label>
   </section>
@@ -326,7 +353,7 @@ input::placeholder{color:#93A598}
   <p class="hint" id="touchhint" hidden>Tap the poster to enlarge it. Press and hold to save it.</p>
 </div>
 
-<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden>
+<input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" multiple hidden>
 <input type="file" id="pfile" accept="image/*" multiple hidden>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -337,9 +364,15 @@ const FD='"Bricolage Grotesque","Avenir Next","Helvetica Neue",Arial,sans-serif'
 const FB='"Instrument Sans","Helvetica Neue",Arial,sans-serif';
 const C={forest:'#12372A',deep:'#0B241B',moss:'#2E6B4A',leaf:'#BFDD7A',mist:'#EEF4EA',ink:'#15291F',muted:'#5D7165'};
 const LAYOUTS=[['notes','Field notes'],['bold','Big number'],['tiles','Tiles'],['flow','Flow'],['cover','Cover'],['grid','Photo grid'],['gridgreen','Green grid'],['prints','Prints']];
+/* Only offered when two or three checklists are loaded */
+const MULTI_LAYOUTS=[['cols','Columns'],['rows','Rows'],['compare','Compare']],MAX_LISTS=3;
 const PHOTO_LAYOUTS=['cover','grid','gridgreen','prints'],MAX_PHOTOS=4;
 const STAR_SVG='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.5l1.9 4.1 4.5.5-3.3 3.1.9 4.4L8 11.4l-4 2.2.9-4.4L1.6 6.1l4.5-.5z"/></svg>';
-const S={hl:true,counts:true,psel:-1,photos:[],all:[],cl:null,file:'',lay:'notes',fmt:'story',order:'rare',rare:new Set(),title:'',sig:'',filter:'',thumbsDirty:true};
+const S={hl:true,counts:true,psel:-1,photos:[],lists:[],act:0,merge:false,limit:0,morder:'rare',defOrder:'rare',base:'notes',lay:'notes',fmt:'story',title:'',touched:false,sig:'',filter:'',thumbsDirty:true};
+/* S.lists holds {all,cl,file,rare,order,label} per checklist; S.cl, S.rare and S.all are the one being edited */
+const cur=()=>S.lists[S.act];
+Object.defineProperties(S,{cl:{get:()=>cur()?cur().cl:null},all:{get:()=>cur()?cur().all:[]},rare:{get:()=>cur()?cur().rare:new Set()}});
+const multi=()=>S.lists.length>1,together=()=>multi()&&(S.merge||S.lay==='compare');
 
 /* ---------- CSV parsing ---------- */
 /* Delimiter: whichever of comma, semicolon or tab appears most in the first lines (spreadsheet apps re-save with ; or tabs) */
@@ -485,7 +518,7 @@ function ordered(sp,rare,order,hl,counts){
   else if(order==='most')a.sort((x,y)=>(y.n??-1)-(x.n??-1)||x.i-y.i);
   else if(order==='fewest')a.sort((x,y)=>(x.n??1e9)-(y.n??1e9)||x.i-y.i);
   else if(order==='az')a.sort((x,y)=>x.name.localeCompare(y.name));
-  return a.map(s=>({name:s.name,n:s.n,c:counts===false?'':s.n===null?'X':String(s.n),star:hl!==false&&rare.has(s.name)}));
+  return a.map(s=>({name:s.name,n:s.n,c:counts===false?'':s.n===null?'X':String(s.n)+(s.plus?'+':''),star:hl!==false&&rare.has(s.name)}));
 }
 /* Signature: one line that never runs off the poster */
 let SIGCTX=null;
@@ -493,8 +526,57 @@ function fitSig(t){SIGCTX=SIGCTX||document.createElement('canvas').getContext('2
 function posterData(d,rare,order,title,sig,photos,hl,counts){
   const nums=d.sp.map(s=>s.n).filter(n=>n!==null),tot=nums.reduce((a,b)=>a+b,0),hasX=nums.length<d.sp.length;
   const birds=tot?`${tot.toLocaleString('en-US')}${hasX?'+':''} ${tot===1&&!hasX?'bird':'birds'}`:'';
-  return{it:ordered(d.sp,rare,order,hl,counts),n:d.nSp,title:(title||'').trim()||d.loc,
+  return{eyebrow:'eBird checklist',it:ordered(d.sp,rare,order,hl,counts),n:d.nSp,title:(title||'').trim()||d.loc,
     photos:photos||[],meta:[d.date,d.time,d.dur,birds].filter(Boolean),sig:fitSig((sig||'').trim()||'Made from my eBird checklist')};
+}
+
+/* ---------- Several checklists: names, dates, totals ---------- */
+const joinAnd=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const uniq=a=>[...new Set(a)];
+const shortLoc=l=>l.split(',')[0].trim()||l;
+function dateSpan(ds){
+  const ts=ds.map(d=>stamp(d.raw));
+  if(ts.some(t=>t===null)||uniq(ts).length===1)return joinAnd(uniq(ds.map(d=>d.date)));
+  const a=new Date(Math.min(...ts)),b=new Date(Math.max(...ts)),f=(d,o)=>d.toLocaleDateString('en-US',o),md={month:'long',day:'numeric'},full={...md,year:'numeric'};
+  if(a.getFullYear()!==b.getFullYear())return`${f(a,full)} to ${f(b,full)}`;
+  return a.getMonth()===b.getMonth()?`${f(a,md)} to ${b.getDate()}, ${b.getFullYear()}`:`${f(a,md)} to ${f(b,full)}`;
+}
+/* What tells the lists apart: the place, or the date when it's one place, or the time when it's one day */
+function listNames(){
+  const ds=S.lists.map(l=>l.cl),oneP=uniq(ds.map(d=>d.loc)).length===1,oneD=uniq(ds.map(d=>stamp(d.raw)??d.raw)).length===1;
+  const years=uniq(ds.map(d=>stamp(d.raw)===null?'':new Date(stamp(d.raw)).getFullYear())).length>1;
+  const day=(d,m)=>{const t=stamp(d.raw);return t===null?d.date:new Date(t).toLocaleDateString('en-US',{month:m,day:'numeric',...(years?{year:'numeric'}:{})})};
+  return S.lists.map((l,i)=>{
+    const d=l.cl,auto=!oneP?shortLoc(d.loc):!oneD?day(d,'long'):d.time||`Checklist ${i+1}`;
+    const when=[!oneD&&(!oneP||l.label.trim())?day(d,'short'):oneD&&!(oneP&&!l.label.trim())?d.time:''].filter(Boolean);
+    return{auto,label:l.label.trim()||auto,when};
+  });
+}
+const autoTitle=()=>!S.lists.length?'':S.lists.length===1?S.cl.loc:(u=>u.length===1?u[0]:joinAnd(uniq(u.map(shortLoc))))(uniq(S.lists.map(l=>l.cl.loc)));
+/* Which rows eBird counts as species. When a file's own total equals its rows, all of them count. */
+const countable=d=>d.sp.filter(s=>d.ns===d.sp.length||!/\bsp\.|\/|\sx\s/i.test(s.name)).map(s=>s.name.replace(/\s*\([^)]*\)$/,''));
+function mergedSpecies(){
+  const M=new Map();
+  S.lists.forEach((l,i)=>l.cl.sp.forEach(s=>{
+    if(!M.has(s.name))M.set(s.name,{name:s.name,n:null,x:false,i:M.size,per:[]});
+    const m=M.get(s.name);m.per[i]=S.counts?(s.n===null?'X':String(s.n)):'';
+    if(s.n===null)m.x=true;else m.n=(m.n||0)+s.n;
+  }));
+  return[...M.values()].map(m=>({...m,plus:m.x&&m.n!==null}));
+}
+const starredAnywhere=()=>new Set(S.lists.flatMap(l=>[...l.rare]));
+function multiData(photos){
+  const ds=S.lists.map(l=>l.cl),names=listNames(),sp=mergedSpecies(),per=new Map(sp.map(m=>[m.name,m.per]));
+  const it=ordered(sp,starredAnywhere(),S.morder,S.hl,S.counts).map(s=>({...s,per:Array.from({length:ds.length},(_,i)=>per.get(s.name)[i])}));
+  const nums=ds.flatMap(d=>d.sp.map(s=>s.n)),tot=nums.reduce((a,b)=>a+(b||0),0),sameDay=uniq(ds.map(d=>stamp(d.raw)??d.raw)).length===1;
+  const heads=S.lists.map((l,i)=>({label:names[i].label,when:names[i].when,n:l.cl.nSp}));
+  return{eyebrow:`${ds.length} eBird checklists`,it,n:Math.max(new Set(ds.flatMap(countable)).size,...ds.map(d=>d.nSp)),title:S.title.trim()||autoTitle(),photos,
+    meta:[dateSpan(ds),tot?`${tot.toLocaleString('en-US')}${nums.includes(null)?'+':''} birds`:''].filter(Boolean),
+    sig:fitSig(S.sig.trim()||'Made from my eBird checklists'),cmp:{heads},
+    lists:S.merge?null:S.lists.map((l,i)=>{
+      const all=ordered(l.cl.sp,l.rare,l.order,S.hl,S.counts),k=S.limit||all.length;
+      return{...heads[i],it:all.slice(0,k),over:Math.max(0,all.length-k)};
+    })};
 }
 
 /* ---------- Canvas helpers ---------- */
@@ -626,6 +708,31 @@ function mosaic(c,P,x,y,w,h,r,g,shadow){
   else{const a=Math.round(w*.58),b=w-a-g,hh=(h-g)/2;cover(c,P[0],x,y,a,h,r,shadow);cover(c,P[1],x+a+g,y,b,hh,r,shadow);cover(c,P[2],x+a+g,y+hh+g,b,hh,r,shadow)}
 }
 
+/* Tiles: the name size at which every name fits, then the painter */
+function tileCells(c,items,tW,th,sq=.2){
+  const pad=Math.min(24,tW*.09),cs0=Math.min(th*.4,tW*.2,72),si=Math.min(30,th*sq);
+  return{pad,si,cell:items.map(s=>{const cS=cnt(s),cs=cS?Math.min(cs0,tW*.3/(tw(c,cS,100,300,FD)/100)):cs0;
+    return{cS,cs,av:tW-pad*2-tw(c,cS,cs,300,FD)-12-(s.star?si:0)}})};
+}
+function tileSize(c,items,tW,th,share=.24,sq=.2){
+  const{cell}=tileCells(c,items,tW,th,sq);let nsz=Math.min(32,th*share);
+  while(nsz>14&&!items.every((s,i)=>{const L=wrap(c,s.name,cell[i].av,nsz,600,FB,2);return L.join(' ')===s.name.trim().replace(/\s+/g,' ')}))nsz-=1;
+  return nsz;
+}
+function tileGrid(c,items,X,Y,cols,tW,th,gap,nsz,sq=.2){
+  const{pad,si,cell}=tileCells(c,items,tW,th,sq);
+  items.forEach((s,i)=>{
+    const x=X+(i%cols)*(tW+gap),yy=Y+Math.floor(i/cols)*(th+gap),{cS,cs,av}=cell[i];
+    rr(c,x,yy,tW,th,20);
+    if(s.star){const q=c.createLinearGradient(x,yy,x+tW,yy+th);q.addColorStop(0,C.forest);q.addColorStop(1,C.moss);c.fillStyle=q;c.fill()}
+    else{c.fillStyle='rgba(255,255,255,.94)';c.fill();c.strokeStyle='#D3E2CA';c.lineWidth=2;c.stroke()}
+    tx(c,cS,x+tW-pad,yy+th/2+cs*.36,cs,s.star?C.leaf:C.moss,300,FD,'right');
+    const L=balance(c,wrap(c,s.name,av,nsz,600,FB,2),av,nsz,600,FB),nl=nsz*1.18,y0=yy+th/2-(L.length-1)*nl/2+nsz*.36;
+    if(s.star)star(c,x+pad+si*.4,yy+th/2,si*.4,C.leaf);
+    L.forEach((l,k)=>tx(c,l,x+pad+(s.star?si:0),y0+k*nl,nsz,s.star?'#fff':C.ink,600));
+  });
+}
+
 /* ---------- Layouts ---------- */
 const FIT={more:0};
 const DRAW={
@@ -644,14 +751,14 @@ const DRAW={
     c.fillStyle=g;c.fillRect(0,0,W,hb);
     g=c.createRadialGradient(W*.9,0,0,W*.9,0,W*.75);g.addColorStop(0,'rgba(191,221,122,.3)');g.addColorStop(1,'rgba(191,221,122,0)');
     c.fillStyle=g;c.fillRect(0,0,W,hb);
-    tx(c,'eBird checklist',p,yE,30,C.leaf,500);
+    tx(c,D.eyebrow,p,yE,30,C.leaf,500);
     tx(c,num,p,yN,numSz,'#fff',250,FD);
     tx(c,'species',p+tw(c,num,numSz,250,FD)+24,yN,st?64:52,C.leaf,500,FD);
     T.L.forEach((l,k)=>tx(c,l,p,yT+k*lh,T.sz,'#fff',600,FD));
     meta(c,D.meta,p,yM0,mSz,'rgba(255,255,255,.8)','rgba(191,221,122,.55)',W-2*p,'left');
     if(PH)mosaic(c,D.photos,p,sy,W-2*p,ph,24,14,'rgba(11,36,27,.3)');
     const top=(PH?sy+ph:hb)+(st?52:38);
-    list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?60:50,tx:C.ink,ct:C.moss,rule:'#D6E2CE',pill:'#DCEBCD',star:C.moss,more:C.moss});
+    body(c,D,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?60:50,tx:C.ink,ct:C.moss,rule:'#D6E2CE',pill:'#DCEBCD',star:C.moss,more:C.moss});
     tx(c,D.sig,p,fy,26,C.muted,500);
   },
   bold(c,W,H,st,D){
@@ -662,7 +769,7 @@ const DRAW={
     const yE=st?215:96,yN=yE+numSz*.74+(st?54:36);
     const g=c.createRadialGradient(W/2,yN-numSz*.35,10,W/2,yN-numSz*.35,W*.75);
     g.addColorStop(0,'rgba(191,221,122,.32)');g.addColorStop(1,'rgba(191,221,122,0)');c.fillStyle=g;c.fillRect(0,0,W,H);
-    tx(c,'eBird checklist',W/2,yE,30,C.leaf,500,FB,'center');
+    tx(c,D.eyebrow,W/2,yE,30,C.leaf,500,FB,'center');
     tx(c,num,W/2,yN,numSz,'#fff',200,FD,'center');
     tx(c,'species',W/2,yN+numSz*.2+12,PH?(st?46:36):(st?54:42),C.leaf,500,FD,'center');
     const T=fitWrap(c,D.title,W-2*p,st?56:46,36,600,FD,2),lh=T.sz*1.1,yT=yN+numSz*.2+(st?92:70);
@@ -671,7 +778,7 @@ const DRAW={
     let top;
     if(PH){const sy=yM+(st?48:34);mosaic(c,D.photos,p,sy,W-2*p,ph,22,14);top=sy+ph+(st?44:30)}
     else{const dy=yM+(st?44:30);c.fillStyle='rgba(191,221,122,.35)';c.fillRect(p,dy,W-2*p,2);top=dy+(st?44:30)}
-    list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.5,min:st?24:22,max:st?60:50,tx:'#EEF4EA',ct:C.leaf,rule:'rgba(255,255,255,.1)',pill:'rgba(191,221,122,.17)',star:C.leaf,more:C.leaf});
+    body(c,D,p,top,W-2*p,fy-(st?56:44)-top,{va:.5,min:st?24:22,max:st?60:50,tx:'#EEF4EA',ct:C.leaf,rule:'rgba(255,255,255,.1)',pill:'rgba(191,221,122,.17)',star:C.leaf,more:C.leaf});
     tx(c,D.sig,W/2,fy,26,'rgba(238,244,234,.62)',500,FB,'center');
   },
   tiles(c,W,H,st,D){
@@ -679,7 +786,7 @@ const DRAW={
     c.fillStyle=vgrad(c,H,'#FFFFFF','#DCE9D3');c.fillRect(0,0,W,H);
     const g=c.createLinearGradient(0,0,W,0);g.addColorStop(0,C.forest);g.addColorStop(.6,C.moss);g.addColorStop(1,C.leaf);
     c.fillStyle=g;c.fillRect(0,0,W,20);
-    let y=st?250:100;tx(c,'eBird checklist',p,y,30,C.moss,500);
+    let y=st?250:100;tx(c,D.eyebrow,p,y,30,C.moss,500);
     const PH=D.photos.length,ph=PH?300:0;
     const head=`${D.n} species`;let hs=PH?(st?110:84):(st?132:104);hs=Math.min(hs,(W-2*p)/(tw(c,head,100,300,FD)/100));
     y+=hs*.98;tx(c,head,p,y,hs,C.forest,300,FD);
@@ -688,35 +795,22 @@ const DRAW={
     y=meta(c,D.meta,p,y+(st?62:50),st?30:27,C.muted,'#C3D4BA',W-2*p,'left');
     let top=y+(st?58:40);const bot=fy-(st?60:44),gap=16,n=D.it.length;
     if(PH){mosaic(c,D.photos,p,top,W-2*p,ph,20,gap);top+=ph+gap}
+    if(D.lists){if(PH)top+=st?26:18;tileLists(c,D.lists,p,top,W-2*p,bot-top,gap);tx(c,D.sig,p,fy,26,C.muted,500);return}
     let avail=bot-top,cols=2,rows=1,th=0,shown=n,more=0;
     for(cols of[2,3]){rows=Math.ceil(n/cols);th=(avail-gap*(rows-1))/rows;if(th>=(cols===2?150:64))break}
     if(th<64){avail-=56;rows=Math.max(1,Math.floor((avail+gap)/(64+gap)));shown=Math.min(n,cols*rows);more=n-shown;th=(avail-gap*(rows-1))/rows}
     th=Math.min(th,cols===2?280:220);
     if(!more&&!PH)top+=Math.max(0,bot-top-(Math.ceil(shown/cols)*(th+gap)-gap))*.4;
-    const tW=(W-2*p-gap*(cols-1))/cols,items=D.it.slice(0,shown),pad=Math.min(24,tW*.09);
-    const cs0=Math.min(th*.4,tW*.2,72),si=Math.min(30,th*.2);
-    const cell=items.map(s=>{const cS=cnt(s),cs=Math.min(cs0,tW*.3/(tw(c,cS,100,300,FD)/100));
-      return{cS,cs,av:tW-pad*2-tw(c,cS,cs,300,FD)-12-(s.star?si:0)}});
-    let nsz=Math.min(32,th*.24);
-    while(nsz>14&&!items.every((s,i)=>{const L=wrap(c,s.name,cell[i].av,nsz,600,FB,2);return L.join(' ')===s.name.trim().replace(/\s+/g,' ')}))nsz-=1;
+    const tW=(W-2*p-gap*(cols-1))/cols,items=D.it.slice(0,shown);
     FIT.more=more;
-    items.forEach((s,i)=>{
-      const x=p+(i%cols)*(tW+gap),yy=top+Math.floor(i/cols)*(th+gap),{cS,cs,av}=cell[i];
-      rr(c,x,yy,tW,th,20);
-      if(s.star){const q=c.createLinearGradient(x,yy,x+tW,yy+th);q.addColorStop(0,C.forest);q.addColorStop(1,C.moss);c.fillStyle=q;c.fill()}
-      else{c.fillStyle='rgba(255,255,255,.94)';c.fill();c.strokeStyle='#D3E2CA';c.lineWidth=2;c.stroke()}
-      tx(c,cS,x+tW-pad,yy+th/2+cs*.36,cs,s.star?C.leaf:C.moss,300,FD,'right');
-      const L=balance(c,wrap(c,s.name,av,nsz,600,FB,2),av,nsz,600,FB),nl=nsz*1.18,y0=yy+th/2-(L.length-1)*nl/2+nsz*.36;
-      if(s.star)star(c,x+pad+si*.4,yy+th/2,si*.4,C.leaf);
-      L.forEach((l,k)=>tx(c,l,x+pad+(s.star?si:0),y0+k*nl,nsz,s.star?'#fff':C.ink,600));
-    });
+    tileGrid(c,items,p,top,cols,tW,th,gap,tileSize(c,items,tW,th));
     if(more)tx(c,`+ ${more} more species`,p,bot-8,28,C.moss,600);
     tx(c,D.sig,p,fy,26,C.muted,500);
   },
   flow(c,W,H,st,D){
     const p=80,fy=H-(st?205:50);
     c.fillStyle=vgrad(c,H,'#FFFFFF',C.mist);c.fillRect(0,0,W,H);
-    let y=st?250:104;tx(c,'eBird checklist',p,y,30,C.moss,500);
+    let y=st?250:104;tx(c,D.eyebrow,p,y,30,C.moss,500);
     const PH=D.photos.length,ph=PH?300:0;
     const head=`${D.n} species`;let hs=PH?(st?120:92):(st?150:116);hs=Math.min(hs,(W-2*p)/(tw(c,head,100,700,FD)/100));
     y+=hs*.98;tx(c,head,p,y,hs,C.forest,700,FD);
@@ -726,7 +820,8 @@ const DRAW={
     if(PH){const sy=y+(st?50:36);mosaic(c,D.photos,p,sy,W-2*p,ph,6,12);y=sy+ph}
     y+=st?48:34;c.fillStyle=C.forest;c.fillRect(p,y,W-2*p,3);
     const top=y+(st?60:42);
-    para(c,D.it,p,top,W-2*p,fy-(st?64:46)-top,{va:.35,min:st?24:22,max:st?100:84,tx:C.ink,starTx:C.moss,ct:'#7D9886',sep:'#B7CBAE',star:C.moss});
+    if(D.lists)paras(c,D.lists,p,top-(st?14:10),W-2*p,fy-(st?64:46)-top+(st?14:10),{va:.35,min:st?24:22,max:st?72:60,tx:C.ink,starTx:C.moss,ct:'#7D9886',sep:'#B7CBAE',star:C.moss,hd:C.forest,sub:C.moss,rule:'#C3D4BA'});
+    else para(c,D.it,p,top,W-2*p,fy-(st?64:46)-top,{va:.35,min:st?24:22,max:st?100:84,tx:C.ink,starTx:C.moss,ct:'#7D9886',sep:'#B7CBAE',star:C.moss});
     tx(c,D.sig,p,fy,26,C.muted,500);
   }
 };
@@ -782,7 +877,7 @@ function photoGrid(c,W,H,st,D,K){
     y=meta(c,D.meta,x0,ty+(T.L.length-1)*lh+(st?50:40),st?28:25,K.meta,K.rule,cw,'left');
     y=Math.max(y,cy+R-20);
   }else{
-    y=st?250:104;tx(c,'eBird checklist',p,y,30,K.eyebrow,500);
+    y=st?250:104;tx(c,D.eyebrow,p,y,30,K.eyebrow,500);
     const head=`${D.n} species`;let hs=st?120:96;hs=Math.min(hs,(W-2*p)/(tw(c,head,100,300,FD)/100));
     y+=hs*.98;tx(c,head,p,y,hs,K.head,300,FD);
     const T=fitWrap(c,D.title,W-2*p,st?54:46,34,600,FD,2),lh=T.sz*1.12;y+=st?80:64;
@@ -790,7 +885,7 @@ function photoGrid(c,W,H,st,D,K){
     y=meta(c,D.meta,p,y+(st?58:48),st?30:27,K.meta,K.rule,W-2*p,'left');
   }
   const top=y+(st?56:40);
-  list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,...K.list});
+  body(c,D,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,...K.list});
   tx(c,D.sig,p,fy,26,K.sig,500);
 }
 Object.assign(DRAW,{
@@ -806,7 +901,7 @@ Object.assign(DRAW,{
       g=c.createRadialGradient(W*.8,hH*.35,10,W*.8,hH*.35,W*.8);g.addColorStop(0,'rgba(191,221,122,.3)');g.addColorStop(1,'rgba(191,221,122,0)');
       c.fillStyle=g;c.fillRect(0,0,W,H);
     }
-    tx(c,'eBird checklist',p,st?215:92,30,C.leaf,500);
+    tx(c,D.eyebrow,p,st?215:92,30,C.leaf,500);
     let numSz=st?200:140;numSz=Math.min(numSz,(W-2*p-240)/(tw(c,num,100,250,FD)/100));
     const yN=hH-(st?110:90);
     c.save();c.shadowColor='rgba(0,0,0,.35)';c.shadowBlur=30;
@@ -817,7 +912,7 @@ Object.assign(DRAW,{
     const rest=P.slice(1);
     if(rest.length){const sy=y+(st?40:34),sh=st?150:130,gp=14,k=rest.length,sw=(W-2*p-gp*(k-1))/k;rest.forEach((ph,i)=>cover(c,ph,p+i*(sw+gp),sy,sw,sh,16));y=sy+sh}
     const top=y+(st?44:38);
-    list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,tx:'#EEF4EA',ct:C.leaf,rule:'rgba(255,255,255,.1)',pill:'rgba(191,221,122,.17)',star:C.leaf,more:C.leaf});
+    body(c,D,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,tx:'#EEF4EA',ct:C.leaf,rule:'rgba(255,255,255,.1)',pill:'rgba(191,221,122,.17)',star:C.leaf,more:C.leaf});
     tx(c,D.sig,p,fy,26,'rgba(238,244,234,.62)',500);
   },
   grid(c,W,H,st,D){photoGrid(c,W,H,st,D,GRID_THEMES.light)},
@@ -825,7 +920,7 @@ Object.assign(DRAW,{
   prints(c,W,H,st,D){
     const p=80,fy=H-(st?205:50),P=D.photos.slice(0,4);
     c.fillStyle=vgrad(c,H,'#F1F6EC','#DCE8D3');c.fillRect(0,0,W,H);
-    let y=st?215:92;tx(c,'eBird checklist',p,y,30,C.moss,500);
+    let y=st?215:92;tx(c,D.eyebrow,p,y,30,C.moss,500);
     const head=`${D.n} species`;let hs=P.length?(st?96:80):(st?130:100);hs=Math.min(hs,(W-2*p)/(tw(c,head,100,700,FD)/100));
     y+=hs*.98;tx(c,head,p,y,hs,C.forest,700,FD);
     const T=fitWrap(c,D.title,W-2*p,st?50:42,32,500,FD,2),lh=T.sz*1.12;y+=st?72:58;
@@ -833,7 +928,221 @@ Object.assign(DRAW,{
     y=meta(c,D.meta,p,y+(st?56:46),st?28:25,C.muted,'#C3D4BA',W-2*p,'left');
     if(P.length){const aH=st?560:400,ay=y+(st?36:28);printsCluster(c,P,p-20,ay,W-2*p+40,aH,st);y=ay+aH}
     const top=y+(st?44:32);
-    list(c,D.it,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,tx:C.ink,ct:C.moss,rule:'#CFDDC6',pill:'#D3E6C3',star:C.moss,more:C.moss});
+    body(c,D,p,top,W-2*p,fy-(st?56:44)-top,{va:.4,min:st?24:22,max:st?56:46,tx:C.ink,ct:C.moss,rule:'#CFDDC6',pill:'#D3E6C3',star:C.moss,more:C.moss});
+    tx(c,D.sig,p,fy,26,C.muted,500);
+  }
+});
+/* ---------- Two or three checklists on one poster ----------
+   Every layout keeps its own header and photos; only the species area is shared out between the lists. */
+const evenBoxes=(X,W,k,gap)=>Array.from({length:k},(_,i)=>({x:X+i*((W-gap*(k-1))/k+gap),w:(W-gap*(k-1))/k}));
+function body(c,D,X,Y,W,H,o){
+  if(!D.lists)return list(c,D.it,X,Y,W,H,o);
+  colLists(c,D.lists,evenBoxes(X,W,D.lists.length,D.lists.length===2?56:40),Y,H,o);
+}
+/* Headings share one size, so the columns read as a set. With o.num the species count is set large above the name. */
+function headSpec(c,L,B,o){
+  const two=L.length===2,hi=o.num?(two?42:32):(two?38:32),lo=20;
+  const fits=n=>z=>L.every((l,i)=>wrap(c,l.label,B[i].w,z,600,FD,n).join(' ')===l.label.replace(/\s+/g,' '));
+  let sz=hi,nl=2;while(sz>24&&!fits(2)(sz))sz-=2;
+  if(!fits(2)(sz)){nl=3;sz=26;while(sz>lo&&!fits(3)(sz))sz-=2}
+  const T=L.map((l,i)=>wrap(c,l.label,B[i].w,sz,600,FD,nl)),rows=Math.max(...T.map(t=>t.length));
+  const parts=L.map(l=>o.num?l.when:[...l.when,`${l.n} species`]);
+  let ss=two?25:23;while(ss>16&&parts.some((q,i)=>q.reduce((a,t)=>a+tw(c,t,ss,500)+ss*1.3,-ss*1.3)>B[i].w))ss--;
+  const nz=o.num?(o.num):0,hasSub=parts.some(q=>q.length);
+  const yT=nz?nz*.78+sz*1.35:sz*.8,yS=yT+(rows-1)*sz*1.12+(hasSub?ss*1.6:0);
+  return{sz,T,ss,parts,nz,yT,yS,h:yS+(o.num?26:24)};
+}
+function drawHeads(c,L,B,Y,h,o){
+  L.forEach((l,i)=>{
+    const{x,w}=B[i];
+    if(h.nz){const ns=Math.min(h.nz,w*.8/(tw(c,String(l.n),100,250,FD)/100));tx(c,String(l.n),x-ns*.03,Y+h.nz*.78,ns,o.numCol||o.tx,250,FD);
+      tx(c,'species',x+tw(c,String(l.n),ns,250,FD)+10,Y+h.nz*.78,h.ss+3,o.ct,500,FD)}
+    h.T[i].forEach((t,k)=>tx(c,t,x,Y+h.yT+k*h.sz*1.12,h.sz,o.hd||o.tx,600,FD));
+    meta(c,h.parts[i],x,Y+h.yT+(h.T[i].length-1)*h.sz*1.12+h.ss*1.6,h.ss,o.sub||o.ct,o.ct,9999,'left');
+    c.globalAlpha=.55;c.fillStyle=o.ct;c.fillRect(x,Y+h.h-3,w,3);c.globalAlpha=1;
+  });
+}
+const nameEm=(c,s)=>{   /* width per px of type: on one line, and at the best two-line break */
+  const wt=s.star?600:400,ws=s.name.split(' ');let two=Infinity;
+  for(let k=1;k<ws.length;k++)two=Math.min(two,Math.max(tw(c,ws.slice(0,k).join(' '),100,wt),tw(c,ws.slice(k).join(' '),100,wt))/100);
+  return{one:tw(c,s.name,100,wt)/100,two:two*1.01};
+};
+/* One column per checklist, same type size in all of them. Long names may take two lines; they are never cut short. */
+function colLists(c,L,B,Y,H,o){
+  const h=headSpec(c,L,B,o),avail=H-h.h-10,mz=Math.min(26,o.min*1.05),mh=mz*1.9;
+  const M=L.map((l,i)=>({w:B[i].w,any:l.it.some(s=>s.star),em:l.it.map(s=>nameEm(c,s)),cw:Math.max(0,...l.it.map(s=>tw(c,cnt(s),100,500)/100))}));
+  const at=sz=>{
+    let shown=0,wraps=0,bad=0;
+    const cols=L.map((l,i)=>{
+      const m=M[i],room=(m.w/sz)-(m.any?1.05:0)-(m.cw?m.cw+.5:0);
+      const rows=m.em.map(e=>e.one<=room?1:e.two<=room?2:3),hs=rows.map(r=>(r===1?1.5:2.6)*sz);
+      const all=hs.reduce((a,b)=>a+b,0);let n=hs.length,used=all;
+      if(all>avail-(l.over?mh:0)){n=0;used=0;while(n<hs.length&&used+hs[n]<=avail-mh)used+=hs[n++]}
+      for(let k=0;k<n;k++){if(rows[k]===2)wraps++;if(rows[k]===3)bad++}
+      shown+=n;return{n,used,hs,rows,room:room*sz,more:hs.length-n+l.over};
+    });
+    return{sz,cols,shown,score:shown*1e4-bad*3e4+sz*10-(shown?wraps/shown:0)*260};
+  };
+  let b=null;for(let sz=o.max;sz>=o.min-2;sz--){const r=at(sz);if(!b||r.score>b.score)b=r}
+  const sz=b.sz,nMax=Math.max(1,...b.cols.map(q=>q.n)),slack=avail-Math.max(...b.cols.map(q=>q.used+(q.more?mh:0)));
+  const ex=Math.max(0,Math.min(slack/nMax,sz*.5));
+  Y+=Math.max(0,slack-ex*nMax)*(o.va||0);
+  drawHeads(c,L,B,Y,h,o);
+  L.forEach((l,i)=>{
+    const q=b.cols[i],{x,w}=B[i],g=M[i].any?sz*1.05:0;let y=Y+h.h+10;
+    for(let k=0;k<q.n;k++){
+      const s=l.it[k],rh=q.hs[k]+ex,wt=s.star?600:400;
+      const T=q.rows[k]===1?[s.name]:wrap(c,s.name,q.room,sz,wt,FB,2),lh=sz*1.1,base=y+rh/2-(T.length-1)*lh/2+sz*.36;
+      if(s.star){
+        const ph=Math.min(rh*.92,q.hs[k]*1.1);rr(c,x-sz*.4,y+(rh-ph)/2,w+sz*.8,ph,Math.min(ph/2,sz*.9));c.fillStyle=o.pill;c.fill();
+        star(c,x+sz*.4,y+rh/2,sz*.38,o.star);
+      }else if(k<q.n-1&&!l.it[k+1].star){c.fillStyle=o.rule;c.fillRect(x,y+rh-1,w,2)}
+      T.forEach((t,j)=>tx(c,t,x+g,base+j*lh,sz,o.tx,wt));
+      tx(c,cnt(s),x+w,y+rh/2+sz*.36,sz,o.ct,500,FB,'right');
+      y+=rh;
+    }
+    if(q.more)tx(c,`+ ${q.more} more species`,x,y+mz*1.35,mz,o.more,600);
+    FIT.more+=q.more-l.over;
+  });
+}
+/* Tiles: one column of tiles per checklist */
+function tileLists(c,L,X,Y,W,H,gap){
+  const B=evenBoxes(X,W,L.length,L.length===2?28:20),o={tx:C.ink,ct:C.moss,hd:C.forest},h=headSpec(c,L,B,o),g=12,mh=44;
+  drawHeads(c,L,B,Y,h,o);
+  const top=Y+h.h+14,avail=Y+H-top,minH=60,want=Math.max(...L.map(l=>l.it.length)),over=L.some(l=>l.over);
+  let rows=want,th=(avail-(over?mh:0)-g*(rows-1))/rows;
+  if(th<minH){rows=Math.max(1,Math.floor((avail-mh+g)/(minH+g)));th=(avail-mh-g*(rows-1))/rows}
+  th=Math.min(th,130);
+  const sets=L.map(l=>l.it.slice(0,rows)),nsz=Math.min(...sets.map((it,i)=>it.length?tileSize(c,it,B[i].w,th,.36,.42):99));
+  L.forEach((l,i)=>{
+    tileGrid(c,sets[i],B[i].x,top,1,B[i].w,th,g,nsz,.42);
+    const cut=l.it.length-sets[i].length,more=cut+l.over;FIT.more+=cut;
+    if(more)tx(c,`+ ${more} more species`,B[i].x,top+sets[i].length*(th+g)+22,24,C.moss,600);
+  });
+}
+/* Flowing text, one section per checklist, all at one type size. o.side reserves room on the left for a picture. */
+function paras(c,L,X,Y,W,H,o){
+  const side=o.side||0,x0=X+side,w=W-side;
+  let hz=o.hz||34;const sub=l=>[...l.when,`${l.n} species`],mW=(l,z)=>sub(l).reduce((a,t)=>a+tw(c,t,z*.7,500)+z*.91,0);
+  const beside=z=>L.every(l=>tw(c,l.label,z,600,FD)+z*.7+mW(l,z)<=w+z*.9);
+  let below=false;const hz0=hz;while(hz>hz0*.8&&!beside(hz))hz--;
+  if(!beside(hz)){below=true;hz=hz0;while(hz>22&&!L.every(l=>tw(c,l.label,hz,600,FD)<=w))hz--}
+  const hh=hz*(below?2.75:1.75),gap=o.gap||34,ss=hz*.7,minH=o.minH||0;
+  const E=L.map(l=>l.it.map(s=>({s,nm:tw(c,s.name,100,s.star?700:500)/100,ct:tw(c,cnt(s),100,600)/100})));
+  const slash=tw(c,'/',100,400)/100,N=E.map(e=>e.length);
+  const lay=(i,sz)=>{
+    const lh=sz*1.36,sp=sz*.3,sw=slash*sz,T=[];let x=0,y=sz*.95;
+    const put=(t,tw_)=>{let sep=null;if(x>0){if(x+sp*2+sw+tw_>w){x=0;y+=lh}else{sep=x+sp;x+=sp*2+sw}}T.push({...t,x,y,sep});x+=tw_};
+    for(let k=0;k<N[i];k++){const e=E[i][k],st=e.s.star?sz*.8:0,nw=e.nm*sz;put({s:e.s,st,nw},st+nw+(e.ct?sz*.12+e.ct*sz*.5:0))}
+    const more=E[i].length-N[i]+L[i].over;if(more){const t=`+ ${more} more`;put({t},tw(c,t,sz,600))}
+    return{T,h:y+sz*.3};
+  };
+  const secH=(q)=>Math.max(minH,hh+q.h),total=Q=>Q.reduce((a,q)=>a+secH(q),0)+gap*(L.length-1);
+  let lo=o.min,hi=o.max,sz=0,Q=null;
+  while(lo<=hi){const m=(lo+hi)>>1,q=L.map((_,i)=>lay(i,m));if(total(q)<=H){sz=m;Q=q;lo=m+1}else hi=m-1}
+  if(!Q){
+    sz=o.min;Q=L.map((_,i)=>lay(i,sz));let guard=400;
+    while(total(Q)>H&&guard--){
+      let k=-1;Q.forEach((q,i)=>{if(N[i]>1&&hh+q.h>minH&&(k<0||q.h>Q[k].h))k=i});if(k<0)break;
+      N[k]--;Q[k]=lay(k,sz);
+    }
+  }
+  N.forEach((n,i)=>FIT.more+=E[i].length-n);
+  const slack=Math.max(0,H-total(Q)),add=o.fill?slack/L.length:Math.min(slack/L.length,sz*1.2);
+  let y=Y+(slack-add*L.length)*(o.va||0);
+  Q.forEach((q,i)=>{
+    const l=L[i],h=secH(q)+(o.fill?add:0),oy=o.fill?Math.max(0,(h-hh-q.h)*.5):0;
+    if(o.pic)o.pic(i,X,y,side-(o.sideGap||0),h);
+    const lab=ell(c,l.label,w,hz,600,FD),by=y+oy+hz*.85;
+    tx(c,lab,x0,by,hz,o.hd,600,FD);meta(c,sub(l),below?x0:x0+tw(c,lab,hz,600,FD)+hz*.7,below?by+hz*1.1:by,ss,o.sub,o.rule,9999,'left');
+    for(const t of q.T){
+      const b=y+oy+hh+t.y-hz*.2;let x=x0+t.x;
+      if(t.sep!==null)tx(c,'/',x0+t.sep,b,sz,o.sep,400);
+      if(t.t){tx(c,t.t,x,b,sz,o.ct,600);continue}
+      if(t.s.star){star(c,x+sz*.34,b-sz*.35,sz*.32,o.star);x+=t.st}
+      tx(c,t.s.name,x,b,sz,t.s.star?o.starTx:o.tx,t.s.star?700:500);
+      tx(c,cnt(t.s),x+t.nw+sz*.12,b-sz*.4,sz*.5,o.ct,600);
+    }
+    y+=h+gap+(o.fill?0:add);
+  });
+}
+Object.assign(DRAW,{
+  /* Full-height bands, one per checklist, each with its own photo when there are enough */
+  cols(c,W,H,st,D){
+    const L=D.lists,k=L.length,p=k===2?72:56,fy=H-(st?205:50),P=D.photos;
+    const g=c.createLinearGradient(0,0,W,st?620:420);g.addColorStop(0,C.forest);g.addColorStop(.6,'#1D4D36');g.addColorStop(1,C.moss);
+    c.fillStyle=g;c.fillRect(0,0,W,H);
+    const yE=st?215:84;tx(c,D.eyebrow,p,yE,28,C.leaf,500);
+    const T=fitWrap(c,D.title,W-2*p,st?60:48,34,600,FD,2),lh=T.sz*1.1,yT=yE+T.sz*1.25;
+    T.L.forEach((l,i)=>tx(c,l,p,yT+i*lh,T.sz,'#fff',600,FD));
+    let y=meta(c,[`${D.n} species in total`,...D.meta],p,yT+(T.L.length-1)*lh+(st?56:44),st?30:26,'rgba(255,255,255,.8)','rgba(191,221,122,.55)',W-2*p,'left')+(st?52:36);
+    const bw=W/k,ph=P.length?(st?320:230):0,each=P.length>=k;
+    if(ph&&!each){mosaic(c,P,0,y,W,ph,0,8);y+=ph}
+    ['#F6FAF2','#E6F0DE','#D5E4CA'].slice(0,k).forEach((col,i)=>{c.fillStyle=col;c.fillRect(Math.round(i*bw),y,Math.ceil(bw)+1,H-y)});
+    if(ph&&each){L.forEach((_,i)=>cover(c,P[i],Math.round(i*bw),y,Math.round((i+1)*bw)-Math.round(i*bw),ph,0));y+=ph}
+    const pad=k===2?72:40,B=L.map((_,i)=>({x:i*bw+(i?(k===2?48:32):p),w:bw-(i?(k===2?48:32):p)-(i===k-1?p:k===2?48:32)}));
+    if(k===3){const iw=(W-2*p-4*30)/3;B.forEach((b,i)=>{b.w=Math.min(iw,bw-2*30);b.x=i*bw+(bw-b.w)/2})}
+    else B.forEach((b,i)=>{b.w=bw-2*56;b.x=i*bw+56});
+    const top=y+(st?44:30);
+    colLists(c,L,B,top,fy-(st?74:58)-top,{va:0,num:st?(ph?96:130):(ph?70:96),min:st?24:22,max:st?48:40,tx:C.ink,hd:C.forest,numCol:C.forest,ct:C.moss,rule:'rgba(46,107,74,.16)',pill:'rgba(46,107,74,.14)',star:C.moss,more:C.moss});
+    c.fillStyle=C.forest;c.fillRect(0,fy-(st?48:42),W,H);
+    tx(c,D.sig,B[0].x,fy+(st?14:2),26,'rgba(238,244,234,.75)',500);
+  },
+  /* One row per checklist on dark green, with a photo or the species count beside it */
+  rows(c,W,H,st,D){
+    const p=72,fy=H-(st?205:50),P=D.photos,L=D.lists;
+    c.fillStyle=vgrad(c,H,'#22573D',C.deep,[C.forest,.4]);c.fillRect(0,0,W,H);
+    const yE=st?215:84;tx(c,D.eyebrow,p,yE,28,C.leaf,500);
+    const T=fitWrap(c,D.title,W-2*p,st?60:48,34,600,FD,2),lh=T.sz*1.1,yT=yE+T.sz*1.25;
+    T.L.forEach((l,i)=>tx(c,l,p,yT+i*lh,T.sz,'#fff',600,FD));
+    const y=meta(c,[`${D.n} species in total`,...D.meta],p,yT+(T.L.length-1)*lh+(st?56:44),st?30:26,'rgba(238,244,234,.8)','rgba(191,221,122,.5)',W-2*p,'left');
+    const top=y+(st?56:38),bot=fy-(st?62:46),gap=st?36:26,sw=L.length===2?320:270;
+    paras(c,L,p,top,W-2*p,bot-top,{fill:true,side:sw+34,sideGap:34,minH:Math.min(st?260:200,(bot-top-gap*(L.length-1))/L.length),gap,hz:st?36:31,min:st?24:22,max:st?46:38,
+      tx:'#EEF4EA',starTx:C.leaf,ct:C.leaf,sep:'rgba(191,221,122,.4)',star:C.leaf,hd:'#fff',sub:'rgba(238,244,234,.72)',rule:'rgba(191,221,122,.45)',
+      pic(i,x,yy,w,h){
+        if(P[i])return cover(c,P[i],x,yy,w,h,22);
+        rr(c,x,yy,w,h,22);c.fillStyle='rgba(191,221,122,.13)';c.fill();
+        const n=String(L[i].n),ns=Math.min(h*.5,170,w*.72/(tw(c,n,100,200,FD)/100));
+        tx(c,n,x+w/2,yy+h/2+ns*.2,ns,'#fff',200,FD,'center');tx(c,'species',x+w/2,yy+h/2+ns*.2+38,26,C.leaf,500,FD,'center');
+      }});
+    tx(c,D.sig,p,fy,26,'rgba(238,244,234,.62)',500);
+  },
+  /* One table: every species once, with its count in each checklist */
+  compare(c,W,H,st,D){
+    const p=72,fy=H-(st?205:50),L=D.cmp.heads,k=L.length;
+    c.fillStyle=vgrad(c,H,'#F7FAF4','#DCE9D3');c.fillRect(0,0,W,H);
+    const PH=D.photos.length,ph=PH?300:0;
+    let y=st?215:92;tx(c,D.eyebrow,p,y,30,C.moss,500);
+    const head=`${D.n} species`;let hs=PH?(st?100:78):(st?124:98);hs=Math.min(hs,(W-2*p)/(tw(c,head,100,300,FD)/100));
+    y+=hs*.98;tx(c,head,p,y,hs,C.forest,300,FD);
+    const T=fitWrap(c,D.title,W-2*p,st?50:42,32,600,FD,2),lh=T.sz*1.12;y+=st?74:58;
+    T.L.forEach((l,i)=>tx(c,l,p,y+i*lh,T.sz,C.moss,600,FD));y+=(T.L.length-1)*lh;
+    y=meta(c,D.meta,p,y+(st?56:46),st?30:27,C.muted,'#C3D4BA',W-2*p,'left');
+    if(PH){const sy=y+(st?44:32);mosaic(c,D.photos,p,sy,W-2*p,ph,20,14);y=sy+ph}
+    const top=y+(st?44:32),bot=fy-(st?56:42),cg=12,cw=k===2?196:164,X1=W-p-k*cw-cg*(k-1),colX=i=>X1+i*(cw+cg);
+    const hz=Math.min(...L.map(l=>fitWrap(c,l.label,cw-20,26,15,600,FD,3).sz)),HT=L.map(l=>wrap(c,l.label,cw-20,hz,600,FD,3));
+    const hr=Math.max(...HT.map(t=>t.length)),hh=22+hr*hz*1.12+36,it=D.it,n=it.length,mn=st?24:22,mx=st?44:36;
+    const y0=top+hh;let rows=n,more=0,av=bot-y0-14;
+    if(av/rows<mn*1.45){more=1;av-=mn*1.9;rows=Math.max(1,Math.floor(av/(mn*1.45)));more=n-rows}
+    const any=it.some(s=>s.star),em=Math.max(...it.slice(0,rows).map(s=>tw(c,s.name,100,s.star?600:400)/100))+(any?1.05:0);
+    const rh=Math.min(av/rows,mx*1.75),sz=Math.min(mx,rh/1.45,(X1-p-24)/em),g=any?sz*1.05:0,th=hh+rows*rh+14;
+    for(let i=0;i<k;i++){rr(c,colX(i),top,cw,th,20);c.fillStyle='rgba(255,255,255,.8)';c.fill();
+      HT[i].forEach((t,j)=>tx(c,t,colX(i)+cw/2,top+22+hz*.8+(j+hr-HT[i].length)*hz*1.12,hz,C.forest,600,FD,'center'));
+      tx(c,`${L[i].n} species`,colX(i)+cw/2,top+hh-12,20,C.moss,500,FB,'center')}
+    for(let r=0;r<rows;r++){
+      const s=it[r],yy=y0+r*rh,b=yy+rh/2+sz*.36;
+      if(s.star){const q=Math.min(rh*.9,sz*1.7);rr(c,p-sz*.45,yy+(rh-q)/2,W-2*p+sz*.45+10,q,q/2);c.fillStyle='rgba(168,205,120,.38)';c.fill();star(c,p+sz*.4,b-sz*.36,sz*.38,C.moss)}
+      else if(r<rows-1&&!it[r+1].star){c.fillStyle='#CDDCC3';c.fillRect(p,yy+rh-1,W-2*p,2)}
+      tx(c,ell(c,s.name,X1-p-g-10,sz,s.star?600:400),p+g,b,sz,C.ink,s.star?600:400);
+      s.per.forEach((v,i)=>{
+        const cx=colX(i)+cw/2;
+        if(v===undefined){c.fillStyle='#C3D4BA';c.fillRect(cx-9,yy+rh/2-1.5,18,3)}
+        else if(v===''){c.beginPath();c.moveTo(cx-sz*.3,yy+rh/2);c.lineTo(cx-sz*.06,yy+rh/2+sz*.24);c.lineTo(cx+sz*.36,yy+rh/2-sz*.26);c.strokeStyle=C.moss;c.lineWidth=Math.max(3,sz*.12);c.lineCap='round';c.lineJoin='round';c.stroke()}
+        else tx(c,v,cx,b,sz,C.moss,600,FB,'center');
+      });
+    }
+    FIT.more=more;
+    if(more)tx(c,`+ ${more} more species`,p,top+th+mn*1.4,mn*1.1,C.moss,600);
     tx(c,D.sig,p,fy,26,C.muted,500);
   }
 });
@@ -846,35 +1155,44 @@ function render(cv,lay,fmt,D){
 }
 
 /* ---------- UI ---------- */
+const isMultiLay=k=>MULTI_LAYOUTS.some(l=>l[0]===k);
+function setLay(k){S.lay=k;if(!isMultiLay(k))S.base=k;document.querySelectorAll('.lay').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.l===k)))}
+const layoutOn=k=>!isMultiLay(k)||(multi()&&(k==='compare'||!S.merge));
 const main=document.createElement('canvas'),off=document.createElement('canvas'),thumbs={};
-for(const[k,label]of LAYOUTS){
+for(const[k,label]of[...LAYOUTS,...MULTI_LAYOUTS]){
   const b=document.createElement('button');b.type='button';b.className='lay';b.dataset.l=k;b.setAttribute('aria-pressed',String(k===S.lay));
   const cv=document.createElement('canvas');cv.setAttribute('aria-hidden','true');thumbs[k]=cv;
   const sp=document.createElement('span');sp.textContent=label;b.append(cv,sp);
-  b.addEventListener('click',()=>{S.lay=k;document.querySelectorAll('.lay').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));update()});
-  $('#layouts').append(b);
+  b.addEventListener('click',()=>{const was=together();setLay(k);if(was!==together())syncLists();update()});
+  $(isMultiLay(k)?'#mlayouts':'#layouts').append(b);
 }
-function currentData(){return S.cl?posterData(S.cl,S.rare,S.order,S.title,S.sig,S.photos.map(x=>({img:x.cv,fx:x.fx,fy:x.fy})),S.hl,S.counts):posterData(SAMPLE,new Set(SAMPLE_RARE),'rare','','')}
+function currentData(){
+  const photos=S.photos.map(x=>({img:x.cv,fx:x.fx,fy:x.fy}));
+  if(multi())return multiData(photos);
+  return S.cl?posterData(S.cl,S.rare,cur().order,S.title,S.sig,photos,S.hl,S.counts):posterData(SAMPLE,new Set(SAMPLE_RARE),'rare','','');
+}
 function paintThumbs(D){
   const w=180,h=S.fmt==='story'?320:225;
-  for(const[k]of LAYOUTS){render(off,k,S.fmt,D);const t=thumbs[k];t.width=w;t.height=h;const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(off,0,0,w,h)}
-  $('#layouts').classList.toggle('post',S.fmt==='post');
+  for(const k of Object.keys(thumbs)){if(!layoutOn(k))continue;render(off,k,S.fmt,D);const t=thumbs[k];t.width=w;t.height=h;const tc=t.getContext('2d');tc.imageSmoothingQuality='high';tc.drawImage(off,0,0,w,h)}
+  document.querySelectorAll('.layouts').forEach(x=>x.classList.toggle('post',S.fmt==='post'));
 }
 let raf=0,seq=0,url=null,blobP=null;
 function update(){cancelAnimationFrame(raf);raf=requestAnimationFrame(paint);savePrefs()}
 const PREFS='ebird-poster-prefs';
-function savePrefs(){try{localStorage.setItem(PREFS,JSON.stringify({lay:S.lay,fmt:S.fmt,order:S.order,hl:S.hl,counts:S.counts,sig:S.sig}))}catch(e){}}
+function savePrefs(){try{localStorage.setItem(PREFS,JSON.stringify({lay:S.base,fmt:S.fmt,order:S.defOrder,merge:S.merge,limit:S.limit,hl:S.hl,counts:S.counts,sig:S.sig}))}catch(e){}}
 function loadPrefs(){
   let p={};try{p=JSON.parse(localStorage.getItem(PREFS)||'{}')||{}}catch(e){}
-  if(LAYOUTS.some(l=>l[0]===p.lay))S.lay=p.lay;
+  if(LAYOUTS.some(l=>l[0]===p.lay))S.lay=S.base=p.lay;
   if(p.fmt==='story'||p.fmt==='post')S.fmt=p.fmt;
-  if([...$('#order').options].some(o=>o.value===p.order))S.order=p.order;
+  if([...$('#order').options].some(o=>o.value===p.order))S.defOrder=S.morder=p.order;
+  if(typeof p.merge==='boolean')S.merge=p.merge;
+  if([5,10,15,20].includes(p.limit))S.limit=p.limit;
   if(typeof p.hl==='boolean')S.hl=p.hl;
   if(typeof p.counts==='boolean')S.counts=p.counts;
   if(typeof p.sig==='string')S.sig=p.sig.slice(0,60);
   document.querySelectorAll('.lay').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.l===S.lay)));
   document.querySelectorAll('#size button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.f===S.fmt)));
-  $('#order').value=S.order;$('#hl').checked=S.hl;$('#counts').checked=S.counts;$('#sig').value=S.sig;
+  $('#order').value=S.defOrder;$('#limit').value=String(S.limit);$('#hl').checked=S.hl;$('#counts').checked=S.counts;$('#sig').value=S.sig;
 }
 function dirty(){S.thumbsDirty=true;update()}
 function paint(){
@@ -883,9 +1201,10 @@ function paint(){
   if(!S.cl)return;
   render(main,S.lay,S.fmt,D);
   const fn=$('#fitnote');fn.hidden=!FIT.more;
-  fn.textContent=FIT.more?`${FIT.more} species didn't fit in this layout.`+(S.lay!=='flow'?' Flow fits the most.':S.photos.length?' Removing photos makes room for more.':''):'';
+  fn.textContent=FIT.more?`${FIT.more} species didn't fit in this layout.`+(S.lay!=='flow'?' Flow fits the most.':S.photos.length?' Removing photos makes room for more.':multi()&&!S.merge?' Merging the lists makes room for more.':''):'';
   const ln=$('#laynote'),pl=PHOTO_LAYOUTS.includes(S.lay),pn=S.photos.length;
-  const lm=pl&&!pn?'This layout is made for photos. Add up to 4 under Photos.':!pl&&pn>3?"This layout shows your first 3 photos. Cover, both photo grids and Prints show all 4.":'';
+  const pk=S.lists.length;
+  const lm=S.lay==='cols'||S.lay==='rows'?(!pn?`Add ${pk} photos to give each checklist its own.`:pn>pk?`This layout shows one photo per checklist, so your first ${pk}.`:''):pl&&!pn?'This layout is made for photos. Add up to 4 under Photos.':!pl&&pn>3?"This layout shows your first 3 photos. Cover, both photo grids and Prints show all 4.":'';
   ln.hidden=!lm;ln.textContent=lm;
   $('#dims').textContent=S.fmt==='story'?'Story, 1080 × 1920 px':'Post, 1080 × 1350 px';
   const my=++seq;
@@ -918,50 +1237,128 @@ function decodeBytes(b){
   if(bad>sample.length*.05)return{err:"This doesn't look like a text file. Choose the .csv file you downloaded from eBird."};
   return{text:t};
 }
-function readFile(f){
-  if(!f)return;
-  if(/\.(xlsx?|numbers|ods)$/i.test(f.name))return showErr('That looks like a spreadsheet file. Export the checklist from eBird as CSV instead.');
-  const r=new FileReader();
-  r.onload=()=>{const d=decodeBytes(new Uint8Array(r.result));if(d.err)return showErr(d.err);loadText(d.text,f.name)};
-  r.onerror=()=>showErr("That file couldn't be opened. Try downloading it from eBird again.");
-  r.readAsArrayBuffer(f);
+const SPREADSHEET=/\.(xlsx?|numbers|ods)$/i;
+/* mode 'replace' swaps the checklist being edited, 'add' puts another one beside it */
+function readFile(f,mode){
+  if(!f)return Promise.resolve();
+  if(SPREADSHEET.test(f.name)){showErr('That looks like a spreadsheet file. Export the checklist from eBird as CSV instead.');return Promise.resolve()}
+  return new Promise(done=>{
+    const r=new FileReader();
+    r.onload=()=>{const d=decodeBytes(new Uint8Array(r.result));if(d.err)showErr(d.err);else loadText(d.text,f.name,mode);done()};
+    r.onerror=()=>{showErr("That file couldn't be opened. Try downloading it from eBird again.");done()};
+    r.readAsArrayBuffer(f);
+  });
 }
-function loadText(txt,name){
+async function readFiles(files,mode){
+  const fs=[...files];
+  for(let i=0;i<fs.length;i++){
+    const add=i>0||mode==='add';
+    if(add&&S.lists.length>=MAX_LISTS){toast(`A poster can hold up to ${MAX_LISTS} checklists. Remove one to add another.`,true);break}
+    await readFile(fs[i],add?'add':'replace');
+  }
+}
+const listKey=d=>[d.loc,stamp(d.raw)??d.raw,d.time].join('|');
+const inUse=(d,but)=>S.lists.some((l,i)=>i!==but&&listKey(l.cl)===listKey(d));
+const newList=(all,i,file)=>({all,cl:all[i],file,rare:new Set(),order:S.defOrder,label:''});
+function loadText(txt,name,mode){
   let res;try{res=parseChecklists(txt)}catch(e){res="That file couldn't be read. Make sure it's an eBird CSV export."}
   if(typeof res==='string')return showErr(res);
-  S.all=res;S.file=name;$('#err').hidden=true;
-  const sel=$('#cl');sel.textContent='';
-  res.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=`${d.date} – ${d.loc} (${d.nSp} species)`;sel.append(o)});
-  $('#clwrap').hidden=res.length<2;
+  const add=mode==='add'&&S.lists.length>0,slot=add?S.lists.length:S.act,i=res.findIndex(d=>!inUse(d,add?-1:slot));
+  if(i<0)return showErr(res.length>1?'All the checklists in that file are already on the poster.':'That checklist is already on the poster.');
+  $('#err').hidden=true;
+  if(add&&S.lists.length===1)S.morder=S.lists[0].order;
+  S.lists[slot]=newList(res,i,name);S.act=slot;
   document.body.classList.remove('is-empty');
   $('#empty').hidden=true;$('#preview').hidden=false;$('#controls').classList.remove('off');
   $('#dl').disabled=false;$('#share').disabled=false;
-  $('#fname').textContent=name;
-  setChecklist(0);
-  if(res.length>1)toast(`Found ${res.length} checklists. Pick one under Checklist.`);
+  listsChanged();
+  if(res.length>1)toast(`Found ${res.length} checklists in that file. Pick one under Checklist.`);
+  else if(add)toast(`Checklist added. ${S.lists.length} on the poster.`);
 }
 function setChecklist(i){
-  S.cl=S.all[i];S.rare=new Set();S.filter='';S.title=S.cl.loc;
-  $('#title').value=S.cl.loc;$('#filter').value='';$('#filter').hidden=S.cl.sp.length<=20;
-  $('#fsub').textContent=`${S.cl.nSp} species, ${S.cl.date}`;
-  buildChips();dirty();
+  const l=cur();if(!l)return;
+  if(inUse(l.all[i],S.act)){$('#cl').value=String(l.all.indexOf(l.cl));return toast('That checklist is already on the poster.',true)}
+  S.lists[S.act]={...newList(l.all,i,l.file),order:l.order};listsChanged();
+}
+function removeList(i){
+  S.lists.splice(i,1);if(S.act>i||S.act>=S.lists.length)S.act=Math.max(0,S.act-1);listsChanged();
+}
+/* After lists are added, removed, swapped or reordered */
+function listsChanged(){
+  if(!multi())S.touched=false;
+  if(!S.touched){S.title=autoTitle();$('#title').value=S.title}
+  syncLists();dirty();
+}
+/* Bring the panel in line with the lists */
+function syncLists(){
+  if(!layoutOn(S.lay))setLay(multi()&&S.merge?'compare':S.base);
+  const m=multi(),tog=together(),l=cur(),names=S.lists.length?listNames():[];
+  $('#clhead').textContent=m?'Checklists':'Checklist';$('#clcount').textContent=m?`${S.lists.length} of ${MAX_LISTS}`:'';
+  const box=$('#lists');box.textContent='';
+  const FILE='<span class="ic" aria-hidden="true"><svg width="16" height="18" viewBox="0 0 16 18"><path d="M2 1h8l4 4v12H2z" fill="none" stroke="#BFDD7A" stroke-width="1.6" stroke-linejoin="round"/><path d="M5 9h6M5 12.5h6" stroke="#BFDD7A" stroke-width="1.6" stroke-linecap="round"/></svg></span>';
+  const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+  S.lists.forEach((q,i)=>{
+    const row=mk('div','file'+(m&&i===S.act?' on':'')),pick=mk(m?'button':'div','pickrow'),meta=mk('span','meta');
+    pick.innerHTML=FILE;
+    const nm=mk('span','nm',m?names[i].label:q.file),sub=mk('span','sub',`${q.cl.nSp} species, ${q.cl.date}`);
+    if(i===S.act){nm.id='fname';sub.id='fsub'}
+    meta.append(nm,sub);pick.append(meta);row.append(pick);
+    if(m){
+      pick.type='button';pick.setAttribute('aria-pressed',String(i===S.act));pick.addEventListener('click',()=>{S.act=i;syncLists()});
+      if(i){const u=mk('button','icb');u.type='button';u.setAttribute('aria-label',`Move ${names[i].label} up`);
+        u.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 12V2.5M3 6.5l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        u.addEventListener('click',()=>{[S.lists[i-1],S.lists[i]]=[S.lists[i],S.lists[i-1]];S.act=S.act===i?i-1:S.act===i-1?i:S.act;listsChanged()});row.append(u)}
+      const x=mk('button','icb');x.type='button';x.setAttribute('aria-label',`Remove ${names[i].label}`);
+      x.innerHTML='<svg width="12" height="12" viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7m0-7-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
+      x.addEventListener('click',()=>removeList(i));row.append(x);
+    }else{const ch=mk('button','link','Change');ch.type='button';ch.id='change';ch.addEventListener('click',()=>pickFile('replace'));row.append(ch)}
+    box.append(row);
+  });
+  const sel=$('#cl');sel.textContent='';
+  if(l&&l.all.length>1)l.all.forEach((d,i)=>{const o=mk('option','',`${d.date} – ${d.loc} (${d.nSp} species)`);o.value=i;o.selected=d===l.cl;sel.append(o)});
+  $('#clwrap').hidden=!l||l.all.length<2;
+  const room=S.lists.length<MAX_LISTS;
+  $('#addcl').hidden=!room;$('#addhint').hidden=m;
+  $('#addsame').hidden=!(room&&l&&l.all.length>1&&l.all.some(d=>!inUse(d,-1)));
+  $('#mergewrap').hidden=!m;$('#mlwrap').hidden=!m;
+  document.querySelectorAll('#merge button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.m==='1')===S.merge)));
+  document.querySelectorAll('#mlayouts .lay').forEach(b=>b.hidden=!layoutOn(b.dataset.l));
+  /* tabs that choose which list the birds and the order belong to */
+  for(const t of document.querySelectorAll('.tabs')){
+    t.hidden=!m||tog;t.textContent='';
+    if(m&&!tog)S.lists.forEach((q,i)=>{const b=mk('button','',names[i].label);b.type='button';b.title=names[i].label;b.setAttribute('aria-pressed',String(i===S.act));b.addEventListener('click',()=>{S.act=i;S.filter='';syncLists()});t.append(b)});
+  }
+  $('#headwrap').hidden=!m;if(m){$('#head').value=l.label;$('#head').placeholder=names[S.act].auto;$('#headlab').textContent=`Heading for ${names[S.act].auto}`}
+  $('#limitwrap').hidden=!m||tog;
+  $('#order').value=tog?S.morder:l?l.order:S.defOrder;
+  $('#orderlab').textContent=tog?'Order for the merged list':'Order';
+  $('#orderall').hidden=!m||tog||S.lists.every(q=>q.order===l.order);
+  $('#filter').value=S.filter;$('#filter').hidden=!l||editing().length<=20;
+  if(l)buildChips();
+}
+/* The species shown in the Rare birds panel: one list's, or all of them once when the lists are merged */
+const editing=()=>together()?mergedSpecies():S.cl?S.cl.sp:[];
+const starred=()=>together()?starredAnywhere():S.rare;
+function toggleStar(name){
+  const on=!starred().has(name);
+  for(const l of together()?S.lists:[cur()]){if(!on)l.rare.delete(name);else if(l.cl.sp.some(s=>s.name===name))l.rare.add(name)}
 }
 function buildChips(){
   const box=$('#chips'),q=S.filter.trim().toLowerCase();box.textContent='';
-  const shown=S.cl.sp.filter(s=>!q||s.name.toLowerCase().includes(q));
+  const marks=starred(),shown=editing().filter(s=>!q||s.name.toLowerCase().includes(q));
   for(const s of shown){
     const b=document.createElement('button');b.type='button';b.className='chip';b.innerHTML=STAR_SVG;b.append(s.name);
-    b.setAttribute('aria-pressed',String(S.rare.has(s.name)));
-    b.addEventListener('click',()=>{S.rare.has(s.name)?S.rare.delete(s.name):S.rare.add(s.name);b.setAttribute('aria-pressed',String(S.rare.has(s.name)));rareInfo();dirty()});
+    b.setAttribute('aria-pressed',String(marks.has(s.name)));
+    b.addEventListener('click',()=>{toggleStar(s.name);b.setAttribute('aria-pressed',String(starred().has(s.name)));rareInfo();dirty()});
     box.append(b);
   }
   if(!shown.length){const p=document.createElement('span');p.className='none';p.textContent='No species match that search.';box.append(p)}
   rareInfo();
 }
-function rareInfo(){const n=S.rare.size;$('#rcount').textContent=n?`${n} marked`:'';$('#clear').hidden=!n}
+function rareInfo(){const n=starred().size;$('#rcount').textContent=n?`${n} marked`:'';$('#clear').hidden=!n}
 
 function fileName(){
-  const slug=((S.title||'').trim()||(S.cl&&S.cl.loc)||'checklist').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+  const slug=((S.title||'').trim()||autoTitle()||'checklist').replace(/đ/g,'d').replace(/Đ/g,'D').normalize('NFD').replace(/[\u0300-\u036f]/g,'')
     .toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const cut=slug.length>60?slug.slice(0,60).replace(/-[^-]*$/,''):slug;
   return`ebird-${cut||'checklist'}-${S.fmt}.png`;
@@ -1046,21 +1443,38 @@ $('#pfile').addEventListener('change',e=>{addPhotos(e.target.files);e.target.val
 
 /* Events */
 $('#poster').addEventListener('click',()=>{if(matchMedia('(max-width:900px)').matches)document.body.classList.toggle('big')});
-$('#pick').addEventListener('click',()=>$('#file').click());
-$('#change').addEventListener('click',()=>$('#file').click());
-$('#file').addEventListener('change',e=>{readFile(e.target.files[0]);e.target.value=''});
+let fileMode='replace';
+function pickFile(mode){fileMode=mode;$('#file').click()}
+$('#pick').addEventListener('click',()=>pickFile('replace'));
+$('#addcl').addEventListener('click',()=>pickFile('add'));
+$('#file').addEventListener('change',e=>{const fs=[...e.target.files],m=fileMode;fileMode='replace';e.target.value='';readFiles(fs,m)});
+$('#addsame').addEventListener('click',()=>{
+  const l=cur(),i=l.all.findIndex(d=>!inUse(d,-1));if(i<0||S.lists.length>=MAX_LISTS)return;
+  if(S.lists.length===1)S.morder=l.order;
+  S.lists.push(newList(l.all,i,l.file));S.act=S.lists.length-1;listsChanged();toast('Checklist added. Pick a different one from the list if you like.');
+});
+document.querySelectorAll('#merge button').forEach(b=>b.addEventListener('click',()=>{S.merge=b.dataset.m==='1';S.filter='';syncLists();dirty()}));
+$('#limit').addEventListener('change',e=>{S.limit=+e.target.value;dirty()});
+$('#head').addEventListener('input',e=>{cur().label=e.target.value;clearTimeout(typeT);typeT=setTimeout(()=>{
+  const n=listNames();document.querySelectorAll('#lists .nm').forEach((x,i)=>x.textContent=n[i].label);
+  document.querySelectorAll('.tabs').forEach(t=>[...t.children].forEach((x,i)=>x.textContent=n[i].label));dirty()},120)});
+$('#orderall').addEventListener('click',()=>{const o=cur().order;S.lists.forEach(l=>l.order=o);syncLists();dirty();toast('All lists now use this order')});
 $('#sample').addEventListener('click',()=>loadText(sampleCSV(),'Sample checklist'));
 $('#cl').addEventListener('change',e=>setChecklist(+e.target.value));
-$('#order').addEventListener('change',e=>{S.order=e.target.value;dirty()});
+$('#order').addEventListener('change',e=>{const v=e.target.value;S.defOrder=v;if(together())S.morder=v;else if(cur())cur().order=v;syncLists();dirty()});
 document.querySelectorAll('#size button').forEach(b=>b.addEventListener('click',()=>{
   S.fmt=b.dataset.f;document.querySelectorAll('#size button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));dirty()}));
 let typeT=0;
-$('#title').addEventListener('input',e=>{S.title=e.target.value;clearTimeout(typeT);typeT=setTimeout(dirty,120)});
+$('#title').addEventListener('input',e=>{S.title=e.target.value;S.touched=!!S.title.trim();clearTimeout(typeT);typeT=setTimeout(dirty,120)});
 $('#sig').addEventListener('input',e=>{S.sig=e.target.value;clearTimeout(typeT);typeT=setTimeout(dirty,120)});
 $('#filter').addEventListener('input',e=>{S.filter=e.target.value;buildChips()});
 $('#hl').addEventListener('change',e=>{S.hl=e.target.checked;dirty()});
 $('#counts').addEventListener('change',e=>{S.counts=e.target.checked;dirty()});
 function captionText(){
+  if(multi()){
+    const D=multiData([]),marks=starredAnywhere(),rare=mergedSpecies().filter(x=>marks.has(x.name)).map(x=>x.name);
+    return`${D.n} species across ${S.lists.length} checklists at ${D.title}, ${D.meta[0]}.`+(rare.length?`\nHighlights: ${rare.join(', ')}.`:'')+'\n\n#birding #birdwatching #ebird';
+  }
   const d=S.cl,title=(S.title||'').trim()||d.loc,rare=d.sp.filter(x=>S.rare.has(x.name)).map(x=>x.name);
   return `${d.nSp} species at ${title} on ${d.date}.`+(rare.length?`\nHighlights: ${rare.join(', ')}.`:'')+'\n\n#birding #birdwatching #ebird';
 }
@@ -1071,7 +1485,7 @@ $('#caption').addEventListener('click',async()=>{
     let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();if(!ok)return toast("Copying didn't work in this browser.",true)}
   toast('Caption copied');
 });
-$('#clear').addEventListener('click',()=>{S.rare.clear();buildChips();dirty()});
+$('#clear').addEventListener('click',()=>{(together()?S.lists:[cur()]).forEach(l=>l.rare.clear());buildChips();dirty()});
 
 $('#dl').addEventListener('click',async()=>{
   const b=await currentBlob();if(!b)return toast("The poster couldn't be created. Try again.",true);
@@ -1097,9 +1511,9 @@ window.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
 window.addEventListener('dragleave',()=>{dragN=Math.max(0,dragN-1);if(!dragN)stage.classList.remove('drag')});
 window.addEventListener('drop',e=>{
   if(!hasFiles(e))return;e.preventDefault();dragN=0;stage.classList.remove('drag');
-  const fs=[...e.dataTransfer.files],imgs=fs.filter(isImg),csv=fs.find(f=>!isImg(f));
-  if(csv)readFile(csv);
-  if(imgs.length){if(S.cl||csv)addPhotos(imgs);else showErr('Load a checklist first, then add photos.')}
+  const fs=[...e.dataTransfer.files],imgs=fs.filter(isImg),csv=fs.filter(f=>!isImg(f));
+  if(csv.length)readFiles(csv,S.lists.length?'add':'replace');
+  if(imgs.length){if(S.cl||csv.length)addPhotos(imgs);else showErr('Load a checklist first, then add photos.')}
 });
 
 loadPrefs();
